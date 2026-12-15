@@ -2,6 +2,7 @@ import type { DB } from "../types";
 import { seedModels } from "./seedModels";
 import { seedCompanies, seedPending } from "./seedForecast";
 import { seedHub } from "./seedHub";
+import { seedLeaders } from "./seedLeaders";
 
 /**
  * Базовый набор данных. Его можно:
@@ -18,5 +19,5 @@ export const seedDB: DB = {
   companies: seedCompanies,
   models: seedModels,
   pending: seedPending,
-  hub: seedHub,
+  hub: { ...seedHub, leaders: seedLeaders },
 };

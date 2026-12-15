@@ -80,7 +80,7 @@ export function HubTab() {
             <h2 className="text-lg font-bold text-white">🛰 AI-Центр — оперативный центр наблюдения</h2>
             <p className="mt-0.5 text-xs text-slate-400">Данные актуальны на {fmtDate(db.meta.asOf)}. У каждой карточки есть ссылка на опубликованный источник; у цитат — отдельная пометка, что это пересказ.</p>
           </div>
-          <div className="text-[11px] text-slate-500">{db.models.length} моделей · {db.companies.length} компаний · {db.hub.quotes.length} цитат</div>
+          <div className="text-[11px] text-slate-500">{db.models.length} моделей · {db.companies.length} компаний · {db.hub.quotes.length} цитат · {db.hub.leaders?.length ?? 0} лидеров</div>
         </div>
         <div className="mt-3">
           <Segmented full size="sm" value={section} onChange={setSection} options={[

@@ -178,6 +178,33 @@ export interface QuoteItem {
   source: string;
 }
 
+/** Событие в активности руководителя: интервью, анонс, статья, заявление. */
+export interface LeaderEvent {
+  id: string;
+  date: string; // YYYY-MM-DD
+  kind: "interview" | "product" | "article" | "statement" | "post";
+  /** Заголовок события / тизера. */
+  title: string;
+  /** Краткий пересказ: без выдуманных дословных цитат. */
+  summary: string;
+  url: string;
+  source: string;
+}
+
+/** Руководитель AI-компании: фото, роль и хронология событий. */
+export interface LeaderItem {
+  id: string;
+  name: string;
+  company: string;
+  role: string;
+  country: string;
+  /** URL фото (Wikimedia Commons / Wikipedia). */
+  photo: string;
+  photoCredit?: string;
+  bio?: string;
+  events: LeaderEvent[];
+}
+
 export interface Hub {
   news: NewsItem[];
   shrinkflation: ShrinkItem[];
@@ -185,6 +212,7 @@ export interface Hub {
   media: MediaItem[];
   reviews: ReviewItem[];
   quotes: QuoteItem[];
+  leaders: LeaderItem[];
 }
 
 export interface DB {
@@ -205,4 +233,5 @@ export type Collection =
   | "freePicks"
   | "media"
   | "reviews"
-  | "quotes";
+  | "quotes"
+  | "leaders";

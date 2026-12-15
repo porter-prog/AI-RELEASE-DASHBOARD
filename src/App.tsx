@@ -3,6 +3,8 @@ import { AnalyticsTab } from "./components/AnalyticsTab";
 import { DataTab } from "./components/DataTab";
 import { ForecastTab } from "./components/ForecastTab";
 import { HubTab } from "./components/HubTab";
+import { LeadersTab } from "./components/LeadersTab";
+import { ChronicleTab } from "./components/ChronicleTab";
 import { ModelsTab } from "./components/ModelsTab";
 import { StoreProvider, useStore } from "./lib/store";
 import { fmtDate } from "./lib/util";
@@ -11,6 +13,8 @@ import { cn } from "./utils/cn";
 const TABS = [
   { id: "models", label: "Модели", icon: "🧮" },
   { id: "analytics", label: "Аналитика", icon: "🌍" },
+  { id: "leaders", label: "Лидеры", icon: "🧭" },
+  { id: "chronicle", label: "Хроника", icon: "📜" },
   { id: "forecast", label: "Forecast", icon: "🔮" },
   { id: "hub", label: "AI-Центр", icon: "🛰" },
   { id: "data", label: "Данные & ИИ", icon: "🗂" },
@@ -56,6 +60,8 @@ function Shell() {
       <main className="mx-auto max-w-[1700px] px-4 py-5">
         {tab === "models" && <ModelsTab />}
         {tab === "analytics" && <AnalyticsTab />}
+        {tab === "leaders" && <LeadersTab />}
+        {tab === "chronicle" && <ChronicleTab />}
         {tab === "forecast" && <ForecastTab />}
         {tab === "hub" && <HubTab />}
         {tab === "data" && <DataTab />}

@@ -58,7 +58,8 @@ export const SCHEMA_DOC = `{
     "freePicks": [{ "id": "f-...", "category": "Чат|Код|Локально|Ризонинг", "model": "", "where": "где использовать", "limits": "лимиты", "verdict": "вывод", "rating": 1-5, "url": "https://...", "source": "" }],
     "reviews": [{ "id": "rv-...", "model": "id модели", "platform": "reddit|x|hn|youtube|other", "community": "r/LocalLLaMA | @handle", "mood": "pos|neg|mixed", "text": "краткий парафраз (НЕ выдуманная цитата)", "date": "YYYY-MM-DD", "url": "ПРЯМАЯ ссылка на пост/тред" }],
     "media": [{ "id": "m-...", "type": "x|youtube|image|video|reddit|link", "title": "", "url": "https://x.com/user/status/123  (fixupx-превью строится автоматически)", "source": "x.com", "date": "YYYY-MM-DD", "note": "" }],
-    "quotes": [{ "id": "q-...", "date": "YYYY-MM-DD", "kind": "official|analyst|community|opinion", "text": "цитата или тезис (не выдумывай точные слова)", "person": "кто сказал/опубликовал", "role": "роль/организация", "company": "компания", "model": "id модели", "context": "контекст", "verified": true, "url": "https://...", "source": "домен" }]
+    "quotes": [{ "id": "q-...", "date": "YYYY-MM-DD", "kind": "official|analyst|community|opinion", "text": "цитата или тезис (не выдумывай точные слова)", "person": "кто сказал/опубликовал", "role": "роль/организация", "company": "компания", "model": "id модели", "context": "контекст", "verified": true, "url": "https://...", "source": "домен" }],
+    "leaders": [{ "id": "l-...", "name": "Имя Фамилия", "company": "OpenAI", "role": "CEO", "country": "US", "photo": "https://... (Wikimedia Commons)", "photoCredit": "Wikimedia Commons", "bio": "1–2 предложения", "events": [{ "id": "l-...-1", "date": "YYYY-MM-DD", "kind": "interview|product|article|statement|post", "title": "заголовок", "summary": "краткий пересказ (без выдуманных цитат)", "url": "https://...", "source": "домен" }] }]
   }
 }`;
 
@@ -84,7 +85,8 @@ export const EXAMPLE_JSON = `{
   "hub": {
     "news": [{ "id": "n-grok48", "date": "2026-12-18", "title": "Вышел Grok 4.8", "summary": "…", "tags": ["релиз", "xAI"], "importance": 4, "url": "https://x.ai/news", "source": "x.ai" }],
     "media": [{ "id": "m-grok48-tweet", "type": "x", "title": "Анонс Grok 4.8", "url": "https://x.com/xai/status/1234567890", "source": "x.com" }],
-    "quotes": [{ "id": "q-grok48", "date": "2026-12-18", "kind": "official", "text": "Мы видим, что агентные сценарии становятся основным драйвером спроса.", "person": "xAI", "role": "заявление", "company": "xAI", "verified": true, "url": "https://x.ai/news", "source": "x.ai" }]
+    "quotes": [{ "id": "q-grok48", "date": "2026-12-18", "kind": "official", "text": "Мы видим, что агентные сценарии становятся основным драйвером спроса.", "person": "xAI", "role": "заявление", "company": "xAI", "verified": true, "url": "https://x.ai/news", "source": "x.ai" }],
+    "leaders": [{ "id": "l-sam-altman", "name": "Сэм Альтман", "company": "OpenAI", "role": "CEO", "country": "US", "photo": "https://commons.wikimedia.org/...", "photoCredit": "Wikimedia Commons", "bio": "CEO OpenAI с 2019", "events": [{ "id": "l-altman-1", "date": "2026-12-18", "kind": "product", "title": "Sora 3: доступ через API", "summary": "Пересказ анонса: доступ для разработчиков, ограничения по длине.", "url": "https://www.cloudquell.com/blog/new-ai-models/", "source": "CloudQuell" }] }]
   }
 }`;
 
@@ -98,6 +100,7 @@ const SCOPE_LABEL: Record<Collection, string> = {
   reviews: "hub.reviews — отзывы Reddit/X с прямыми ссылками",
   media: "hub.media — ссылки, твиты (x.com), YouTube, картинки",
   quotes: "hub.quotes — цитаты и заявления с первоисточниками",
+  leaders: "hub.leaders — руководители компаний и их события (интервью, анонсы, статьи)",
 };
 
 export interface PromptOptions {
@@ -131,6 +134,7 @@ export function buildPrompt(db: DB, o: PromptOptions): string {
   lines.push("9. Модальности: для image/video/speech/music-моделей указывай domain и, если есть, modalityBenchmarks (arena/index/leaderboard). Не сравнивай Elo из разных доменов и не включай их в текстовый композит.");
   lines.push("10. Даты — ISO YYYY-MM-DD; цены — USD за 1M токенов; параметры — в млрд; контекст — в тыс. токенов.");
   lines.push("11. Страна компании — ISO-2 код. type: open — только если веса реально опубликованы.");
+  lines.push("12. Лидеры (leaders): для руководителей компаний — имя, роль, компания, страна, фото (Wikimedia Commons) и события с датой. Для каждого события давай url первоисточника; summary — короткий пересказ, не выдумывай дословные цитаты. События сортируй по дате.");
   lines.push("");
   lines.push("## Схема JSON");
   lines.push("```json");

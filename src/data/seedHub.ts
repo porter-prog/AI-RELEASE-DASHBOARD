@@ -14,7 +14,7 @@ const rv = (
   url: platform === "reddit" ? redditSearch(sub || community.replace("r/", ""), query) : xSearch(query),
 });
 
-export const seedHub: Hub = {
+export const seedHub: Omit<Hub, "leaders"> = {
   news: [
     { id: "n-1214", date: "2026-12-14", title: "DeepSeek V4.1-Flash-1214: добавлен computer use", summary: "Очередное обновление Flash «на месте» с поддержкой управления компьютером. V4.1-Pro и V5 по-прежнему не вышли; V5 ожидают в 2027 на Huawei Ascend.", tags: ["open-source", "DeepSeek", "агенты"], importance: 4, url: "https://felloai.com/deepseek-v5/", source: "Fello AI", models: ["deepseek-v4-1-flash"] },
     { id: "n-1211", date: "2026-12-11", title: "OpenAI выпустила GPT-6.3 Astra", summary: "Третье обновление линейки 6.x за полтора месяца. Лидирует на BenchLeader (84.9) впереди Fable 5.2 и Gemini 4 Neon.", tags: ["релиз", "OpenAI", "SOTA"], importance: 5, url: "https://www.benchleader.com/", source: "BenchLeader", models: ["gpt-6-3-astra"] },
