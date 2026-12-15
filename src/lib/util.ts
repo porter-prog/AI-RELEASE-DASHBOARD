@@ -1,4 +1,4 @@
-import type { AIModel, Benchmarks, DB } from "../types";
+import type { AIModel, Benchmarks, DB, ModelDomain } from "../types";
 
 export const DAY = 86400000;
 
@@ -47,6 +47,35 @@ export const COUNTRIES: Record<string, { name: string; flag: string }> = {
 };
 export const countryName = (c: string) => COUNTRIES[c]?.name ?? c;
 export const countryFlag = (c: string) => COUNTRIES[c]?.flag ?? "🏳️";
+
+export const DOMAIN_META: Record<ModelDomain, { label: string; icon: string; color: string }> = {
+  text: { label: "Текст", icon: "💬", color: "#6366f1" },
+  multimodal: { label: "Мультимодальные", icon: "🧩", color: "#8b5cf6" },
+  image: { label: "Изображения", icon: "🖼", color: "#f59e0b" },
+  video: { label: "Видео", icon: "🎬", color: "#ef4444" },
+  speech: { label: "Речь / аудио", icon: "🎙", color: "#14b8a6" },
+  music: { label: "Музыка", icon: "🎵", color: "#ec4899" },
+  embedding: { label: "Эмбеддинги", icon: "🧭", color: "#0ea5e9" },
+  agents: { label: "Агенты", icon: "🤖", color: "#f97316" },
+};
+export const DOMAIN_ORDER: ModelDomain[] = ["text", "multimodal", "image", "video", "speech", "music"];
+
+/** Основная домен-модель; у текстовых моделей — text. */
+export function domainOf(m: AIModel): ModelDomain {
+  return m.domain ?? "text";
+}
+
+/** Мультимодальная модель: явный domain либо несколько входных/выходных модальностей. */
+export function isMultimodal(m: AIModel): boolean {
+  if (m.domain === "multimodal") return true;
+  if (m.domain && m.domain !== "text") return false;
+  return (m.modalities?.some((x) => x !== "text") ?? false);
+}
+
+export function modelMatchesDomain(m: AIModel, d: ModelDomain): boolean {
+  if (d === "multimodal") return isMultimodal(m);
+  return domainOf(m) === d;
+}
 
 export type BenchKey = keyof Benchmarks;
 export const BENCHES: { key: BenchKey; label: string; short: string; hint: string; min: number }[] = [
@@ -108,6 +137,12 @@ export function fmtCtx(c?: number | null): string {
 export function fmtPrice(p?: number | null): string {
   if (p == null) return "—";
   return p < 1 ? `$${p.toFixed(2)}` : `$${+p.toFixed(2)}`;
+}
+
+export function fmtUnitPrice(m: AIModel): string {
+  if (m.unitPrice == null) return "—";
+  const base = fmtPrice(m.unitPrice);
+  return m.unitLabel ? `${base} ${m.unitLabel}` : base;
 }
 
 export function slug(s: string): string {

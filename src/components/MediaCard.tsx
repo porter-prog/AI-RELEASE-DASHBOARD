@@ -19,6 +19,8 @@ export function MediaCard({ item }: { item: MediaItem }) {
   const [tweet, setTweet] = useState<Tweet | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [yt, setYt] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   const xm = item.url.match(X_RE);
   const ytm = item.url.match(YT_RE);
@@ -77,14 +79,26 @@ export function MediaCard({ item }: { item: MediaItem }) {
         </div>
       )}
 
+      {item.type === "youtube" && !ytm && (
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 rounded-lg bg-white/6 px-3 py-2 text-xs text-slate-200 hover:bg-white/12">
+          <span>▶️</span><span>Открыть поиск на YouTube</span>
+        </a>
+      )}
       {item.type === "youtube" && ytm && (
-        <div className="mt-2 aspect-video overflow-hidden rounded-lg bg-black">
-          {yt ? <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${ytm[1]}?autoplay=1`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen title={item.title} /> :
-            <button onClick={() => setYt(true)} className="relative h-full w-full"><img src={`https://img.youtube.com/vi/${ytm[1]}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" /><span className="absolute inset-0 flex items-center justify-center text-4xl">▶️</span></button>}
+        <div className="mt-2">
+          <div className="aspect-video overflow-hidden rounded-lg bg-black">
+            {yt ? <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${ytm[1]}?rel=0`} allow="encrypted-media; picture-in-picture" allowFullScreen title={item.title} /> :
+              <button onClick={() => setYt(true)} className="relative block h-full w-full"><img src={`https://img.youtube.com/vi/${ytm[1]}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" loading="lazy" /><span className="absolute inset-0 flex items-center justify-center text-4xl">▶️</span></button>}
+          </div>
+          <a href={`https://www.youtube.com/watch?v=${ytm[1]}`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-center text-[11px] text-indigo-300 hover:underline">открыть на YouTube</a>
         </div>
       )}
-      {item.type === "image" && <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} className="mt-2 max-h-80 rounded-lg" loading="lazy" /></a>}
-      {item.type === "video" && <video src={item.url} controls className="mt-2 max-h-80 w-full rounded-lg" />}
+      {item.type === "image" && (imgError ? (
+        <div className="mt-2 rounded-lg border border-white/8 bg-white/4 p-3 text-[11px] text-slate-400">Картинка недоступна — <ExtLink href={item.url}>открыть источник</ExtLink></div>
+      ) : <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} className="mt-2 max-h-80 rounded-lg" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgError(true)} /></a>)}
+      {item.type === "video" && (videoError ? (
+        <div className="mt-2 rounded-lg border border-white/8 bg-white/4 p-3 text-[11px] text-slate-400">Видео недоступно — <ExtLink href={item.url}>открыть источник</ExtLink></div>
+      ) : <video src={item.url} controls className="mt-2 max-h-80 w-full rounded-lg" onError={() => setVideoError(true)} />)}
     </div>
   );
 }

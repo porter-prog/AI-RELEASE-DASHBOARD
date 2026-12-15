@@ -57,7 +57,8 @@ export const SCHEMA_DOC = `{
     "shrinkflation": [{ "id": "s-...", "model": "название", "kind": "quality|price|limits|benchmark-gap|deprecation|hallucination", "severity": 1-5, "date": "YYYY-MM-DD", "title": "", "summary": "", "status": "confirmed|reported|disputed", "url": "https://...", "source": "домен" }],
     "freePicks": [{ "id": "f-...", "category": "Чат|Код|Локально|Ризонинг", "model": "", "where": "где использовать", "limits": "лимиты", "verdict": "вывод", "rating": 1-5, "url": "https://...", "source": "" }],
     "reviews": [{ "id": "rv-...", "model": "id модели", "platform": "reddit|x|hn|youtube|other", "community": "r/LocalLLaMA | @handle", "mood": "pos|neg|mixed", "text": "краткий парафраз (НЕ выдуманная цитата)", "date": "YYYY-MM-DD", "url": "ПРЯМАЯ ссылка на пост/тред" }],
-    "media": [{ "id": "m-...", "type": "x|youtube|image|video|reddit|link", "title": "", "url": "https://x.com/user/status/123  (fixupx-превью строится автоматически)", "source": "x.com", "date": "YYYY-MM-DD", "note": "" }]
+    "media": [{ "id": "m-...", "type": "x|youtube|image|video|reddit|link", "title": "", "url": "https://x.com/user/status/123  (fixupx-превью строится автоматически)", "source": "x.com", "date": "YYYY-MM-DD", "note": "" }],
+    "quotes": [{ "id": "q-...", "date": "YYYY-MM-DD", "kind": "official|analyst|community|opinion", "text": "цитата или тезис (не выдумывай точные слова)", "person": "кто сказал/опубликовал", "role": "роль/организация", "company": "компания", "model": "id модели", "context": "контекст", "verified": true, "url": "https://...", "source": "домен" }]
   }
 }`;
 
@@ -82,7 +83,8 @@ export const EXAMPLE_JSON = `{
   ],
   "hub": {
     "news": [{ "id": "n-grok48", "date": "2026-12-18", "title": "Вышел Grok 4.8", "summary": "…", "tags": ["релиз", "xAI"], "importance": 4, "url": "https://x.ai/news", "source": "x.ai" }],
-    "media": [{ "id": "m-grok48-tweet", "type": "x", "title": "Анонс Grok 4.8", "url": "https://x.com/xai/status/1234567890", "source": "x.com" }]
+    "media": [{ "id": "m-grok48-tweet", "type": "x", "title": "Анонс Grok 4.8", "url": "https://x.com/xai/status/1234567890", "source": "x.com" }],
+    "quotes": [{ "id": "q-grok48", "date": "2026-12-18", "kind": "official", "text": "Мы видим, что агентные сценарии становятся основным драйвером спроса.", "person": "xAI", "role": "заявление", "company": "xAI", "verified": true, "url": "https://x.ai/news", "source": "x.ai" }]
   }
 }`;
 
@@ -95,6 +97,7 @@ const SCOPE_LABEL: Record<Collection, string> = {
   freePicks: "hub.freePicks — лучшие бесплатные модели",
   reviews: "hub.reviews — отзывы Reddit/X с прямыми ссылками",
   media: "hub.media — ссылки, твиты (x.com), YouTube, картинки",
+  quotes: "hub.quotes — цитаты и заявления с первоисточниками",
 };
 
 export interface PromptOptions {
@@ -124,8 +127,10 @@ export function buildPrompt(db: DB, o: PromptOptions): string {
   lines.push("5. Если модель, ранее бывшая в pending, вышла — добавь её в models и в companies[].history, а в pending добавь сигнал о релизе.");
   lines.push("6. Отзывы (reviews): давай краткий парафраз настроения + ПРЯМУЮ ссылку на пост/тред. Не придумывай цитат и ссылок. Твиты — в формате https://x.com/<user>/status/<id> (мы превращаем в fixupx для предпросмотра).");
   lines.push("7. AI Shrinkflation: только с доказательствами (ссылка на пост, замер, changelog). Укажи status: confirmed / reported / disputed.");
-  lines.push("8. Даты — ISO YYYY-MM-DD; цены — USD за 1M токенов; параметры — в млрд; контекст — в тыс. токенов.");
-  lines.push("9. Страна компании — ISO-2 код. type: open — только если веса реально опубликованы.");
+  lines.push("8. Цитаты (quotes): не выдумывай точные слова. Если это пересказ — ставь verified: false и напиши «по источнику»; если формулировка проверена по ссылке — verified: true. Для community-цитат давай ссылку на конкретный пост/тред.");
+  lines.push("9. Модальности: для image/video/speech/music-моделей указывай domain и, если есть, modalityBenchmarks (arena/index/leaderboard). Не сравнивай Elo из разных доменов и не включай их в текстовый композит.");
+  lines.push("10. Даты — ISO YYYY-MM-DD; цены — USD за 1M токенов; параметры — в млрд; контекст — в тыс. токенов.");
+  lines.push("11. Страна компании — ISO-2 код. type: open — только если веса реально опубликованы.");
   lines.push("");
   lines.push("## Схема JSON");
   lines.push("```json");
@@ -157,7 +162,7 @@ export function buildPrompt(db: DB, o: PromptOptions): string {
     if (o.scope.includes("companies")) snap.companies = db.companies;
     if (o.scope.includes("pending")) snap.pending = db.pending;
     const hub: Record<string, unknown> = {};
-    (["news", "shrinkflation", "freePicks", "reviews", "media"] as const).forEach((k) => {
+    (["news", "shrinkflation", "freePicks", "reviews", "media", "quotes"] as const).forEach((k) => {
       if (o.scope.includes(k)) hub[k] = db.hub[k];
     });
     if (Object.keys(hub).length) snap.hub = hub;
@@ -173,7 +178,7 @@ export function buildAgentInstruction(): string {
   return `Отредактируй файлы данных проекта напрямую:
 - src/data/seedModels.ts — массив моделей (бенчмарки, цены, параметры)
 - src/data/seedForecast.ts — истории релизов компаний (seedCompanies) и невышедшие модели с сигналами (seedPending)
-- src/data/seedHub.ts — новости, shrinkflation, бесплатные модели, отзывы, медиа
+- src/data/seedHub.ts — новости, shrinkflation, бесплатные модели, отзывы, медиа, цитаты
 - src/data/seed.ts — meta.asOf (дата актуальности данных)
 Типы — в src/types.ts. После правок обнови meta.asOf и запусти npm run build.
 Примечание: если в браузере уже был JSON-импорт, база берётся из localStorage — нажмите «Сбросить к сиду» во вкладке «Данные & ИИ».`;

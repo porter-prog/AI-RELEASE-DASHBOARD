@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../lib/store";
-import { BENCHES, benchMaxes, blendedPrice, countryFlag, countryName, fmtCtx, fmtDate, fmtParams, fmtPrice, monthsAgo, parseDate, type BenchKey } from "../lib/util";
-import type { AIModel } from "../types";
+import { BENCHES, benchMaxes, blendedPrice, countryFlag, countryName, domainOf, fmtCtx, fmtDate, fmtParams, fmtPrice, fmtUnitPrice, isMultimodal, monthsAgo, parseDate, type BenchKey } from "../lib/util";
+import type { AIModel, ModelDomain } from "../types";
 import { cn } from "../utils/cn";
 import { CompareDesk, DND_MIME } from "./CompareDesk";
 import { ModelDetail } from "./ModelDetail";
-import { Meter, Pill, Segmented, TypeBadge, sentimentColor } from "./ui";
+import { DomainBadge, Meter, Pill, Segmented, TypeBadge, sentimentColor } from "./ui";
 
-type SortKey = "name" | "company" | "releaseDate" | "params" | "context" | "priceIn" | "priceOut" | "blend" | "composite" | "sentiment" | BenchKey;
+type SortKey = "name" | "company" | "releaseDate" | "params" | "context" | "priceIn" | "priceOut" | "unit" | "blend" | "composite" | "sentiment" | BenchKey;
 type Period = "3" | "6" | "12" | "all";
+type DomainFilter = "all" | "multimodal" | ModelDomain;
 
 interface Col { key: SortKey; label: string; title?: string; align?: "right"; defaultOn: boolean; }
 const COLS: Col[] = [
@@ -17,6 +18,7 @@ const COLS: Col[] = [
   { key: "context", label: "Контекст", align: "right", defaultOn: true },
   { key: "priceIn", label: "$ in", title: "$ за 1M входных токенов", align: "right", defaultOn: true },
   { key: "priceOut", label: "$ out", title: "$ за 1M выходных токенов", align: "right", defaultOn: true },
+  { key: "unit", label: "Цена/ед.", title: "Для image/video/audio: цена за изображение, секунду или 1M символов", align: "right", defaultOn: false },
   { key: "aaIndex", label: "AA Index", title: "Artificial Analysis Intelligence Index", align: "right", defaultOn: true },
   { key: "gpqa", label: "GPQA", align: "right", defaultOn: true },
   { key: "hle", label: "HLE", align: "right", defaultOn: true },
@@ -33,11 +35,13 @@ export function ModelsTab() {
   const { db, today, composite, desk, addToDesk } = useStore();
   const [q, setQ] = useState("");
   const [type, setType] = useState<"all" | "open" | "closed">("all");
+  const [domain, setDomain] = useState<DomainFilter>("all");
   const [country, setCountry] = useState("all");
   const [company, setCompany] = useState("all");
   const [period, setPeriod] = useState<Period>("6");
   const [onlyBench, setOnlyBench] = useState(false);
   const [onlyFree, setOnlyFree] = useState(false);
+  const [onlySota, setOnlySota] = useState(false);
   const [view, setView] = useState<"table" | "cards">("table");
   const [dense, setDense] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "composite", dir: -1 });
@@ -58,6 +62,7 @@ export function ModelsTab() {
       case "context": return m.context ?? null;
       case "priceIn": return m.priceIn ?? null;
       case "priceOut": return m.priceOut ?? null;
+      case "unit": return m.unitPrice ?? null;
       case "blend": return blendedPrice(m);
       case "composite": return composite[m.id] ?? null;
       case "sentiment": return m.sentiment?.score ?? null;
@@ -68,13 +73,22 @@ export function ModelsTab() {
   const filtered = useMemo(() => {
     const from = period === "all" ? null : monthsAgo(today, Number(period));
     const list = db.models.filter((m) => {
-      if (q && !(`${m.name} ${m.company}`.toLowerCase().includes(q.toLowerCase()))) return false;
+      const haystack = `${m.name} ${m.company} ${m.license ?? ""} ${m.notes ?? ""} ${m.modalities?.join(" ") ?? ""}`.toLowerCase();
+      if (q && !haystack.includes(q.toLowerCase())) return false;
       if (type !== "all" && m.type !== type) return false;
+      if (domain !== "all") {
+        if (domain === "multimodal") {
+          if (!isMultimodal(m)) return false;
+        } else if (domain === "text") {
+          if (domainOf(m) !== "text" || isMultimodal(m)) return false;
+        } else if (domainOf(m) !== domain) return false;
+      }
       if (country !== "all" && m.country !== country) return false;
       if (company !== "all" && m.company !== company) return false;
       if (from && parseDate(m.releaseDate) < from) return false;
       if (onlyBench && composite[m.id] == null) return false;
       if (onlyFree && !(m.freeTier || m.type === "open")) return false;
+      if (onlySota && !m.isSota) return false;
       return true;
     });
     list.sort((a, b) => {
@@ -86,9 +100,9 @@ export function ModelsTab() {
     });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db.models, q, type, country, company, period, onlyBench, onlyFree, sort, composite, today]);
+  }, [db.models, q, type, domain, country, company, period, onlyBench, onlyFree, onlySota, sort, composite, today]);
 
-  const toggleSort = (k: SortKey) => setSort((s) => (s.key === k ? { key: k, dir: (s.dir * -1) as 1 | -1 } : { key: k, dir: k === "name" || k === "company" || k.startsWith("price") || k === "blend" ? 1 : -1 }));
+  const toggleSort = (k: SortKey) => setSort((s) => (s.key === k ? { key: k, dir: (s.dir * -1) as 1 | -1 } : { key: k, dir: k === "name" || k === "company" || k.startsWith("price") || k === "unit" || k === "blend" ? 1 : -1 }));
   const colBest = useMemo(() => {
     const best: Record<string, number> = {};
     for (const b of BENCHES) best[b.key] = Math.max(0, ...filtered.map((m) => (m.benchmarks?.[b.key] as number) ?? 0));
@@ -110,6 +124,7 @@ export function ModelsTab() {
       case "context": return m.context ? fmtCtx(m.context) : <span className="text-slate-600">—</span>;
       case "priceIn": return m.priceIn != null ? fmtPrice(m.priceIn) : <span className="text-slate-600">—</span>;
       case "priceOut": return m.priceOut != null ? fmtPrice(m.priceOut) : <span className="text-slate-600">—</span>;
+      case "unit": return m.unitPrice != null ? <span title={m.unitLabel}>{fmtUnitPrice(m)}</span> : <span className="text-slate-600">—</span>;
       case "blend": { const p = blendedPrice(m); return p != null ? fmtPrice(p) : <span className="text-slate-600">—</span>; }
       case "composite": {
         const v = composite[m.id];
@@ -147,6 +162,15 @@ export function ModelsTab() {
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск модели или компании…" className="w-56 rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 text-sm placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none" />
         <Segmented value={type} onChange={setType} options={[{ value: "all", label: "Все" }, { value: "open", label: "Open-source" }, { value: "closed", label: "Closed" }]} />
+        <Segmented size="sm" value={domain} onChange={setDomain} options={[
+          { value: "all", label: "Все домены" },
+          { value: "multimodal", label: "Мультимод." },
+          { value: "text", label: "Текст" },
+          { value: "image", label: "Изображ." },
+          { value: "video", label: "Видео" },
+          { value: "speech", label: "Речь" },
+          { value: "music", label: "Музыка" },
+        ]} />
         <Segmented value={period} onChange={setPeriod} options={[{ value: "3", label: "3 мес" }, { value: "6", label: "6 мес" }, { value: "12", label: "12 мес" }, { value: "all", label: "Всё время" }]} />
         <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-lg border border-white/10 bg-slate-950/70 px-2 py-1.5 text-xs">
           <option value="all">Все страны</option>{countries.map((c) => <option key={c} value={c}>{countryFlag(c)} {countryName(c)}</option>)}
@@ -156,8 +180,12 @@ export function ModelsTab() {
         </select>
         <label className="flex cursor-pointer items-center gap-1 text-xs text-slate-300"><input type="checkbox" className="accent-indigo-500" checked={onlyBench} onChange={(e) => setOnlyBench(e.target.checked)} />с бенчмарками</label>
         <label className="flex cursor-pointer items-center gap-1 text-xs text-slate-300"><input type="checkbox" className="accent-indigo-500" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} />бесплатные / open</label>
+        <label className="flex cursor-pointer items-center gap-1 text-xs text-slate-300"><input type="checkbox" className="accent-indigo-500" checked={onlySota} onChange={(e) => setOnlySota(e.target.checked)} />только SOTA</label>
         <div className="ml-auto flex items-center gap-2">
           <span className="text-xs text-slate-400">{filtered.length} из {db.models.length}</span>
+          {(q || type !== "all" || domain !== "all" || country !== "all" || company !== "all" || onlyBench || onlyFree || onlySota) && (
+            <button onClick={() => { setQ(""); setType("all"); setDomain("all"); setCountry("all"); setCompany("all"); setOnlyBench(false); setOnlyFree(false); setOnlySota(false); }} className="rounded-md px-2 py-1 text-[11px] text-slate-400 hover:bg-white/8">Сбросить</button>
+          )}
           <Segmented size="sm" value={view} onChange={setView} options={[{ value: "table", label: "Таблица" }, { value: "cards", label: "Карточки" }]} />
           {view === "table" && (
             <>
@@ -201,14 +229,14 @@ export function ModelsTab() {
                   <td className={cn("px-3", rowPad)}>
                     <button onClick={() => setDetail(m)} className="text-left">
                       <div className="flex items-center gap-1.5 font-semibold text-slate-100 hover:text-indigo-300">{m.name}{m.isSota && <span title="SOTA" className="text-amber-400">★</span>}{m.freeTier && <span title="Есть бесплатный доступ" className="text-[10px] text-cyan-300">FREE</span>}</div>
-                      <div className="text-[11px] text-slate-400">{countryFlag(m.country)} {m.company}</div>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-500"><span>{countryFlag(m.country)} {m.company}</span>{domainOf(m) !== "text" && <><span aria-hidden>·</span><DomainBadge domain={domainOf(m)} compact /></>}{isMultimodal(m) && <><span aria-hidden>·</span><DomainBadge domain="multimodal" compact /></>}</div>
                     </button>
                   </td>
                   <td className="px-2"><TypeBadge type={m.type} /></td>
                   {visibleCols.map((c) => <td key={c.key} className={cn("num px-2.5 text-xs", rowPad, c.align === "right" && "text-right")}>{cell(m, c)}</td>)}
                 </tr>
               ))}
-              {filtered.length === 0 && <tr><td colSpan={20} className="p-10 text-center text-slate-400">Нет моделей по фильтрам</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={visibleCols.length + 3} className="p-10 text-center text-slate-400">Нет моделей по фильтрам</td></tr>}
             </tbody>
           </table>
         </div>
@@ -218,7 +246,8 @@ export function ModelsTab() {
             <div key={m.id} draggable onDragStart={(e) => dragStart(e, m.id)} className="cursor-grab rounded-2xl border border-white/8 bg-slate-900/60 p-4 hover:border-indigo-400/40">
               <div className="flex items-start justify-between gap-2">
                 <button onClick={() => setDetail(m)} className="text-left"><div className="font-semibold text-slate-100 hover:text-indigo-300">{m.name} {m.isSota && <span className="text-amber-400">★</span>}</div>
-                  <div className="text-xs text-slate-400">{countryFlag(m.country)} {m.company} · {fmtDate(m.releaseDate, { day: "numeric", month: "short" })}</div></button>
+                  <div className="text-xs text-slate-400">{countryFlag(m.country)} {m.company} · {fmtDate(m.releaseDate, { day: "numeric", month: "short" })}</div>
+                  {(domainOf(m) !== "text" || isMultimodal(m)) && <div className="mt-1"><DomainBadge domain={domainOf(m) !== "text" ? domainOf(m) : "multimodal"} compact /></div>}</button>
                 <TypeBadge type={m.type} />
               </div>
               <div className="mt-3 flex items-end gap-3">

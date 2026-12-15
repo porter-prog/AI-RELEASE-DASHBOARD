@@ -10,6 +10,7 @@ export const COLLECTIONS: { key: Collection; label: string; group: "core" | "hub
   { key: "freePicks", label: "Бесплатные модели", group: "hub" },
   { key: "reviews", label: "Отзывы", group: "hub" },
   { key: "media", label: "Медиа / ссылки", group: "hub" },
+  { key: "quotes", label: "Цитаты", group: "hub" },
 ];
 
 type Item = Record<string, any>;
@@ -87,7 +88,7 @@ export function parseImport(text: string): ParsedImport {
   take("companies", raw.companies);
   take("pending", raw.pending);
   const hub = isObj(raw.hub) ? raw.hub : {};
-  for (const c of ["news", "shrinkflation", "freePicks", "reviews", "media"] as Collection[]) take(c, hub[c] ?? raw[c]);
+  for (const c of ["news", "shrinkflation", "freePicks", "reviews", "media", "quotes"] as Collection[]) take(c, hub[c] ?? raw[c]);
   if (!Object.keys(data).length) warnings.push("Не найдено ни одной известной коллекции (models, companies, pending, hub.*)");
   return { data, meta: isObj(raw.meta) ? raw.meta : undefined, warnings };
 }

@@ -66,17 +66,18 @@ function CopyBlock({ text, label, download, rows = 8 }: { text: string; label: s
 
 function PromptPanel({ todayISO }: { todayISO: string }) {
   const { db } = useStore();
-  const [scope, setScope] = useState<Collection[]>(["models", "pending", "companies", "news", "shrinkflation", "reviews"]);
+  const [scope, setScope] = useState<Collection[]>(["models", "pending", "companies", "news", "shrinkflation", "reviews", "quotes", "media"]);
   const [task, setTask] = useState("");
   const [ids, setIds] = useState(true);
   const [full, setFull] = useState(false);
   const prompt = useMemo(() => buildPrompt(db, { scope, task, includeIds: ids, includeFull: full, today: todayISO }), [db, scope, task, ids, full, todayISO]);
   const toggle = (c: Collection) => setScope((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
   const presets: { label: string; scope: Collection[]; task: string }[] = [
-    { label: "Полный апдейт", scope: ["models", "pending", "companies", "news", "shrinkflation", "reviews", "freePicks", "media"], task: "" },
+    { label: "Полный апдейт", scope: ["models", "pending", "companies", "news", "shrinkflation", "reviews", "freePicks", "media", "quotes"], task: "" },
     { label: "Только новые релизы", scope: ["models", "companies", "news"], task: "Найди все ИИ-модели, выпущенные после последней даты в моей базе, с ценами, параметрами и бенчмарками." },
     { label: "Слухи и прогнозы", scope: ["pending", "companies"], task: "Обнови список невышедших моделей: подтверждения компаний, утечки, рынки предсказаний (Polymarket), инсайды СМИ. Отметь вышедшие." },
     { label: "Отзывы Reddit/X", scope: ["reviews", "media"], task: "Найди свежие обсуждения топ-моделей на Reddit и X с прямыми ссылками на посты и оцени настроение." },
+    { label: "Цитаты", scope: ["quotes"], task: "Найди новые публичные заявления и аналитические цитаты о моделях; для пересказа отмечай verified=false и дай ссылку." },
     { label: "Shrinkflation", scope: ["shrinkflation"], task: "Найди подтверждённые случаи ухудшения качества моделей, урезания лимитов, повышения цен, расхождения бенчмарков (self-reported vs независимые)." },
   ];
   return (

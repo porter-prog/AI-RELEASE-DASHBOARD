@@ -1,4 +1,6 @@
 import type { Hub, ReviewItem } from "../types";
+import { seedMedia } from "./seedMedia";
+import { seedQuotes } from "./seedQuotes";
 
 const redditSearch = (sub: string, q: string) =>
   `https://www.reddit.com/r/${sub}/search/?q=${encodeURIComponent(q)}&restrict_sr=1&sort=top&t=month`;
@@ -29,6 +31,11 @@ export const seedHub: Hub = {
     { id: "n-1109", date: "2026-11-09", title: "Claude Fable 5.2 — новый лидер AA Index (64.8)", summary: "$8/$40, на 20% дешевле Fable 5.1. Лидирует и на WebDev/creative writing Arena.", tags: ["релиз", "SOTA", "Anthropic"], importance: 5, url: "https://www.cloudquell.com/blog/new-ai-models/", source: "CloudQuell", models: ["claude-fable-5-2"] },
     { id: "n-1104", date: "2026-11-04", title: "Kimi K3.1 Pro: веса опубликованы", summary: "2.8T MoE (104B активных). Лучшая open-weight модель по AA (≈46) — ближайший конкурент DeepSeek (33).", tags: ["open-source", "релиз"], importance: 5, url: "https://shattered.io/open-weight-models-kimi-k3-1-pro-vs-deepseek-v4-1-flash-qwen4-max-glm-5-3-2026/", source: "shattered.io", models: ["kimi-k3-1-pro"] },
     { id: "n-1103", date: "2026-11-03", title: "DeepSeek V5 будет учиться на Huawei Ascend", summary: "По данным Caiwen/STAR Market Daily, релиз — в 2027 году. Подтверждения от DeepSeek нет.", tags: ["DeepSeek", "чипы", "Китай"], importance: 3, url: "https://felloai.com/deepseek-v5/", source: "Fello AI" },
+    { id: "n-1213", date: "2026-12-13", title: "Sora 3 доступна через API", summary: "OpenAI открыл доступ Sora 3 для разработчиков; в базовой настройке — до 60 секунд в 1080p. Цена заявлена за секунду генерации.", tags: ["релиз", "OpenAI", "видео"], importance: 3, url: "https://www.cloudquell.com/blog/new-ai-models/", source: "CloudQuell", models: ["sora-3"] },
+    { id: "n-1212", date: "2026-12-12", title: "ElevenLabs v3: новая библиотека голосов", summary: "В библиотеке голосов появились новые языки и режимы длинного дублирования; для API действуют отдельные лимиты.", tags: ["релиз", "аудио"], importance: 3, url: "https://elevenlabs.io/blog", source: "ElevenLabs Blog", models: ["elevenlabs-v3"] },
+    { id: "n-1209", date: "2026-12-09", title: "Suno v5: более длинные форматы", summary: "В v5 улучшена структура песен и стабильность вокала; длина трека в премиум-плане увеличилась до примерно 4 минут.", tags: ["релиз", "музыка"], importance: 3, url: "https://www.suno.com/blog", source: "Suno Blog", models: ["suno-v5"] },
+    { id: "n-1205", date: "2026-12-05", title: "FLUX.2 Pro: open-weight вариант для локальной генерации", summary: "Black Forest Labs обновили FLUX.2 Pro; для коммерческого использования по-прежнему нужен API/отдельная лицензия.", tags: ["open-source", "изображения"], importance: 2, url: "https://www.blackforest.ai/blog", source: "Black Forest Labs", models: ["flux-2-pro"] },
+    { id: "n-1128", date: "2026-11-28", title: "Runway Gen-4.5: больше контроля над камерой", summary: "Новая версия добавляет motion brushes и более точный контроль поворотов камеры; доступ через Runway API.", tags: ["релиз", "видео"], importance: 2, url: "https://runwayml.com/blog", source: "Runway Blog", models: ["runway-gen-4-5"] },
   ],
   shrinkflation: [
     { id: "s-carbon-price", model: "Gemini 4 Carbon", kind: "price", severity: 3, date: "2026-12-01", title: "Цена удвоилась после вводного периода", summary: "С $2/$10 до $4/$20 за 1M токенов с 1 декабря. Модель та же — платите вдвое больше.", status: "confirmed", url: "https://cleus.ai/blog/new-ai-models-october-2026", source: "Cleus" },
@@ -41,6 +48,8 @@ export const seedHub: Hub = {
     { id: "s-v4pro", model: "DeepSeek V4 Pro", kind: "deprecation", severity: 2, date: "2026-09-10", title: "Планировали «тихо» заменить V4 Pro на Flash — отменили", summary: "DeepSeek сначала собирался направлять трафик V4 Pro на V4.1 Flash, но по просьбам пользователей сохранил обслуживание.", status: "confirmed", url: "https://felloai.com/deepseek-v5/", source: "Fello AI" },
     { id: "s-opus45", model: "Claude Opus 4.5", kind: "deprecation", severity: 1, date: "2026-11-23", title: "Опус 4.5 выводится из эксплуатации", summary: "Deprecated 23 ноября, окончательное отключение 22 января 2027. Claude Opus 5 покидает GitHub Copilot 16 ноября.", status: "confirmed", url: "https://www.cloudquell.com/blog/new-ai-models/", source: "CloudQuell" },
     { id: "s-kimi-price", model: "Kimi K3.1 Pro", kind: "price", severity: 1, date: "2026-11-13", title: "Источники называют разные цены ($0.40 – $2 за 1M)", summary: "Для open-weight цена зависит от провайдера; официальный тариф не сверен. Проверяйте прайс провайдера перед расчётами.", status: "disputed", url: "https://rankllms.com/news/november-2026-ai-model-releases-benchmarks-pricing/", source: "RankLLMs" },
+    { id: "s-eleven-free", model: "ElevenLabs v3", kind: "limits", severity: 2, date: "2026-12-02", title: "Бесплатный тариф ElevenLabs стал строже", summary: "В бесплатной сборке снизили месячный лимит на генерацию; коммерческое использование требует отдельного плана.", status: "reported", url: "https://elevenlabs.io/blog", source: "ElevenLabs Blog" },
+    { id: "s-flux-license", model: "FLUX.2 Pro", kind: "limits", severity: 1, date: "2026-10-28", title: "Open-weight, но коммерческая лицензия отдельная", summary: "Веса FLUX.2 Pro доступны для оценки, однако коммерческое развёртывание — через API/отдельное соглашение. Это не «open-source» в строгом смысле.", status: "confirmed", url: "https://www.blackforest.ai/blog", source: "Black Forest Labs" },
   ],
   freePicks: [
     { id: "f-hydrogen", category: "Повседневный чат", model: "Gemini 4 Hydrogen", where: "Приложение Gemini, Google Search, AI Studio (free tier)", limits: "Лимиты бесплатного тарифа зависят от региона", verdict: "Самая сильная быстрая модель с бесплатным доступом; мультимодальность и 1M контекста.", rating: 5, url: "https://www.cloudquell.com/blog/new-ai-models/", source: "CloudQuell" },
@@ -49,17 +58,13 @@ export const seedHub: Hub = {
     { id: "f-qwen27", category: "Локально на одной GPU", model: "Qwen3.8 27B", where: "Hugging Face / Ollama / LM Studio", limits: "Нужна GPU 24 ГБ+ (в квантовании)", verdict: "Лучший практичный вариант для домашнего запуска.", rating: 4, url: "https://huggingface.co/Qwen", source: "Hugging Face" },
     { id: "f-glmflash", category: "Локально (мини-кластер)", model: "GLM-5.3-Flash", where: "Hugging Face; UD-Q2 ≈108 ГБ — 1 DGX Spark", limits: "Тяжёлый для обычных ПК", verdict: "Баланс размера и кодинга (TB 4.0 ≈ 33).", rating: 4, url: "https://gpuwerk.com/blog/best-open-weight-coding-models/", source: "gpuwerk" },
     { id: "f-mistral", category: "Европа / суверенность", model: "Mistral Large 4", where: "Le Chat, API ($0.70/$2.10), веса на HF", limits: "Лицензия Mistral Ecosystem — для MaaS нужна коммерческая", verdict: "Хороший выбор при требованиях GDPR/локализации данных.", rating: 3, url: "https://chat.mistral.ai", source: "Mistral" },
+    { id: "f-gemini-image", category: "Изображения", model: "Gemini Image Pro", where: "Приложение Gemini / AI Studio (free tier)", limits: "Бесплатный лимит сбрасывается ежедневно; коммерческое использование — по условиям Google", verdict: "Самый удобный вариант быстрых правок изображений без локальной GPU.", rating: 4, url: "https://gemini.google.com/", source: "Google" },
+    { id: "f-sd4", category: "Изображения", model: "Stable Diffusion 4", where: "Hugging Face / ComfyUI / self-host", limits: "Нужна GPU; лицензия Stability AI Community License", verdict: "Для локального запуска и обучения LoRA; качество чуть ниже Midjourney, но контроль полный.", rating: 4, url: "https://huggingface.co/stabilityai", source: "Stability AI" },
+    { id: "f-wan", category: "Видео", model: "Wan 2.2", where: "Hugging Face / self-host", limits: "Требует GPU; время генерации зависит от длины", verdict: "Бесплатный open-weight вариант коротких клипов; удобно для экспериментов.", rating: 4, url: "https://huggingface.co/Qwen", source: "Alibaba" },
+    { id: "f-eleven", category: "Речь", model: "ElevenLabs v3", where: "ElevenLabs free tier", limits: "Месячный лимит символов; для коммерческого использования — платный план", verdict: "Лучший бесплатный вариант для пробной озвучки; качество в пейджинге заметно выше.", rating: 3, url: "https://elevenlabs.io/", source: "ElevenLabs" },
   ],
-  media: [
-    { id: "m-aa", type: "link", title: "Artificial Analysis — независимые индексы и цены", url: "https://artificialanalysis.ai/", source: "artificialanalysis.ai", note: "Эталон независимых замеров интеллекта, скорости и цены." },
-    { id: "m-arena", type: "link", title: "LMArena — человеческие голосования", url: "https://lmarena.ai/", source: "lmarena.ai", note: "Текстовый, WebDev и другие лидерборды." },
-    { id: "m-ro", type: "link", title: "Release Oracle — прогнозы дат релизов по рынкам", url: "https://releaseoracle.xyz/", source: "releaseoracle.xyz", note: "Агрегатор Polymarket-контрактов." },
-    { id: "m-aw", type: "link", title: "ArtificialWatch — трекер будущих релизов и слухов", url: "https://artificialwatch.com/releases", source: "artificialwatch.com" },
-    { id: "m-aa-x", type: "x", title: "Artificial Analysis в X", url: "https://x.com/ArtificialAnlys", source: "x.com" },
-    { id: "m-reddit-local", type: "reddit", title: "r/LocalLLaMA — открытые и локальные модели", url: "https://www.reddit.com/r/LocalLLaMA/", source: "reddit.com" },
-    { id: "m-reddit-claude", type: "reddit", title: "r/ClaudeAI — обсуждение Claude", url: "https://www.reddit.com/r/ClaudeAI/", source: "reddit.com" },
-    { id: "m-reddit-oai", type: "reddit", title: "r/OpenAI", url: "https://www.reddit.com/r/OpenAI/", source: "reddit.com" },
-  ],
+  media: seedMedia,
+  quotes: seedQuotes,
   reviews: [
     rv("claude-fable-5-2", "reddit", "r/ClaudeAI", "mixed", "Восхищение качеством агентной работы, но жалобы на цену и «слишком уверенные» ответы (рост галлюцинаций).", "Fable 5.2"),
     rv("claude-fable-5-2", "x", "X / Twitter", "pos", "Разработчики называют Fable 5.2 новой «планкой» для сложных рефакторингов; обсуждают $26 за задачу индекса.", "Claude Fable 5.2"),
@@ -75,5 +80,12 @@ export const seedHub: Hub = {
     rv("grok-4-7", "x", "X / Twitter", "neg", "Сообщество устало ждать Grok 4.8; Маск сам признаёт, что Opus 5.5 лучше.", "Grok 4.7"),
     rv("mistral-large-4", "reddit", "r/LocalLLaMA", "mixed", "Рады европейской open-weight модели, но по сумме тестов уступает Kimi и DeepSeek.", "Mistral Large 4"),
     rv("qwen4-max", "x", "X / Twitter", "mixed", "Цена впечатляет; обсуждают закрытые веса и слабость в терминальном кодинге.", "Qwen4-Max"),
+    rv("sora-3", "x", "X / Twitter", "pos", "Первые демо Sora 3 вызвали восхищение кинематографической камерой; вопросы — цена и доступность API.", "Sora 3"),
+    rv("veo-4", "reddit", "r/singularity", "mixed", "Veo 4 хвалят за нативную звуковую дорожку; часть пользователей жалуется на периодические артефакты в движении.", "Veo 4"),
+    rv("flux-2-pro", "reddit", "r/LocalLLaMA", "pos", "FLUX.2 Pro выделяют как сильный open-weight вариант для локальной генерации; коммерческое использование требует отдельной лицензии.", "FLUX.2 Pro"),
+    rv("midjourney-v8", "reddit", "r/midjourney", "pos", "V8 оценивают выше по консистентности персонажей и стилистике; частые просьбы добавить больше контроля над композицией.", "Midjourney V8"),
+    rv("elevenlabs-v3", "x", "X / Twitter", "pos", "Голоса v3 называют ближе к естественному речевому темпу; обсуждают цену для длинных озвучек.", "ElevenLabs v3"),
+    rv("suno-v5", "reddit", "r/SunoAI", "mixed", "v5 получает больше положительных отзывов за структуру песни; часть пользователей вновь жалуется на непредсказуемый вокал.", "Suno v5"),
+    rv("qwen-image-2", "x", "X / Twitter", "pos", "Qwen-Image 2 выделяют за качество китайского текста на изображениях; open-weight — плюс для локальных сценариев.", "Qwen-Image 2"),
   ],
 };

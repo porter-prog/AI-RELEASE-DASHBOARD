@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../lib/store";
-import { BENCHES, benchMaxes, type BenchKey } from "../lib/util";
+import { BENCHES, benchMaxes, blendedPrice, type BenchKey } from "../lib/util";
 import type { AIModel } from "../types";
 import { cn } from "../utils/cn";
 import { Segmented, TYPE_COLOR } from "./ui";
@@ -48,10 +48,11 @@ export function CompareDesk({ onOpen }: { onOpen: (m: AIModel) => void }) {
   const H = 190;
 
   const preset = (kind: "top" | "open" | "closed" | "value") => {
-    let list = db.models.filter((m) => composite[m.id] != null);
+    let list = db.models.filter((m) => composite[m.id] != null && blendedPrice(m) != null);
     if (kind === "open") list = list.filter((m) => m.type === "open");
     if (kind === "closed") list = list.filter((m) => m.type === "closed");
-    list.sort((a, b) => (composite[b.id] ?? 0) - (composite[a.id] ?? 0));
+    if (kind === "value") list.sort((a, b) => (composite[b.id] ?? 0) / (blendedPrice(b)! + 0.5) - (composite[a.id] ?? 0) / (blendedPrice(a)! + 0.5));
+    else list.sort((a, b) => (composite[b.id] ?? 0) - (composite[a.id] ?? 0));
     setDesk(list.slice(0, 6).map((m) => m.id));
   };
 
@@ -77,10 +78,11 @@ export function CompareDesk({ onOpen }: { onOpen: (m: AIModel) => void }) {
             </select>
           )}
           <label className="flex cursor-pointer items-center gap-1 text-xs text-slate-300"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} className="accent-indigo-500" />сортировать</label>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             <button onClick={() => preset("top")} className="rounded-md bg-white/6 px-2 py-1 text-[11px] hover:bg-white/12">Топ-6</button>
             <button onClick={() => preset("open")} className="rounded-md bg-emerald-500/15 px-2 py-1 text-[11px] text-emerald-300 hover:bg-emerald-500/25">Топ open</button>
             <button onClick={() => preset("closed")} className="rounded-md bg-violet-500/15 px-2 py-1 text-[11px] text-violet-300 hover:bg-violet-500/25">Топ closed</button>
+            <button onClick={() => preset("value")} title="Топ-6 по композиту / blended-цена; только модели с токенной ценой" className="rounded-md bg-cyan-500/15 px-2 py-1 text-[11px] text-cyan-300 hover:bg-cyan-500/25">Цена/качество</button>
           </div>
           <button onClick={() => setPinned(!pinned)} className={cn("rounded-md px-2 py-1 text-[11px]", pinned ? "bg-indigo-500 text-white" : "bg-white/6 hover:bg-white/12")} title="Закрепить стол при прокрутке">📌</button>
           <button onClick={clearDesk} className="rounded-md bg-white/6 px-2 py-1 text-[11px] hover:bg-red-500/30">Очистить</button>
