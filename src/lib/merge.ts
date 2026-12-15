@@ -89,7 +89,7 @@ export function parseImport(text: string): ParsedImport {
   take("companies", raw.companies);
   take("pending", raw.pending);
   const hub = isObj(raw.hub) ? raw.hub : {};
-  for (const c of ["news", "shrinkflation", "freePicks", "reviews", "media", "quotes"] as Collection[]) take(c, hub[c] ?? raw[c]);
+  for (const c of ["news", "shrinkflation", "freePicks", "reviews", "media", "quotes", "leaders"] as Collection[]) take(c, hub[c] ?? raw[c]);
   if (!Object.keys(data).length) warnings.push("Не найдено ни одной известной коллекции (models, companies, pending, hub.*)");
   return { data, meta: isObj(raw.meta) ? raw.meta : undefined, warnings };
 }
