@@ -1,0 +1,227 @@
+import type { AIModel } from "../types";
+
+const S = {
+  cloudquell: { title: "Release log & API prices", url: "https://www.cloudquell.com/blog/new-ai-models/", source: "CloudQuell" },
+  handicraft: { title: "Сравнение моделей 2026", url: "https://handicraftm.com/blog/ai-models-comparison/", source: "handicraftm.com" },
+  felloBest: { title: "Best AI models — рейтинги", url: "https://felloai.com/best-ai-models/", source: "Fello AI" },
+  mungo: { title: "Frontier models right now", url: "https://mungomash.com/ai/models/", source: "mungomash" },
+  openLb: { title: "Open-weight leaderboard (Dec 2026)", url: "https://iotdigitaltwinplm.com/open-weight-llm-benchmark-leaderboard-december-2026-ergo-deepseek-qwen-kimi-glm-minimax-gpt-oss/", source: "iotdigitaltwinplm" },
+  openOverview: { title: "Open-weight models: Kimi vs DeepSeek vs Qwen4-Max vs GLM", url: "https://shattered.io/open-weight-models-kimi-k3-1-pro-vs-deepseek-v4-1-flash-qwen4-max-glm-5-3-2026/", source: "shattered.io" },
+  m4: { title: "MiniMax M4 launches by API", url: "https://betanews.com/article/minimax-m4-model-api-launch/", source: "BetaNews" },
+  glm54: { title: "Open Source AI Models: 5 Labs Ship", url: "https://shattered.io/open-source-ai-models-5-labs-ship-gpt-oss-idles-16-months-dec-10/", source: "shattered.io" },
+  cleus: { title: "New AI Models — October 2026", url: "https://cleus.ai/blog/new-ai-models-october-2026", source: "Cleus" },
+  coding: { title: "Best open-weight coding models", url: "https://gpuwerk.com/blog/best-open-weight-coding-models/", source: "gpuwerk" },
+  mistral: { title: "Mistral Vibe & Large 4", url: "https://www.airealist.ai/p/mistral-vibe-large-4-best-open-duo", source: "AIRealist" },
+  grok: { title: "Grok 5 / Grok 4.7 статус", url: "https://techpilot.ai/grok-5/", source: "TechPilot" },
+  rank: { title: "Early Nov 2026 releases", url: "https://rankllms.com/news/november-2026-ai-model-releases-benchmarks-pricing/", source: "RankLLMs" },
+};
+
+export const seedModels: AIModel[] = [
+  // ───────────── CLOSED · US ─────────────
+  {
+    id: "claude-fable-5-2", name: "Claude Fable 5.2", company: "Anthropic", country: "US", releaseDate: "2026-11-09",
+    type: "closed", tier: "flagship", context: 1000, priceIn: 8, priceOut: 40, license: "Proprietary", isSota: true,
+    modalities: ["text", "image"],
+    benchmarks: { aaIndex: 64.8, hle: 74.2, osworld: 89.3 },
+    sentiment: { score: 78, pros: ["#1 в Artificial Analysis Index", "Лидер в WebDev и creative writing на Arena", "Лучший в агентных задачах"], cons: ["Очень дорого ($8/$40, до $26 за задачу индекса)", "Рост галлюцинаций в AA-Omniscience", "Нет в бесплатном плане"], summary: "Признан самой умной моделью, но обсуждают цену и рост доли галлюцинаций.", basis: "Редакционная сводка по обзорам и обсуждениям" },
+    notes: "Есть закрытый Mythos 5.2 для верифицированных организаций.",
+    links: [S.cloudquell, S.felloBest, S.handicraft],
+  },
+  {
+    id: "claude-opus-5-5", name: "Claude Opus 5.5", company: "Anthropic", country: "US", releaseDate: "2026-09-22",
+    type: "closed", tier: "flagship", context: 1000, priceIn: 4, priceOut: 20, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { aaIndex: 59.1, hle: 67.7, terminalBench: 66.4, osworld: 87.2 },
+    sentiment: { score: 86, pros: ["«Рабочая лошадка» для кода", "Дешевле прежнего Opus 5", "Стабильность в долгих агентных сессиях"], cons: ["Лимиты на подписках", "Уступает Fable 5.2 по сложным задачам"], summary: "Любимчик разработчиков: лучшее соотношение цена/качество среди топ-моделей Anthropic.", basis: "Редакционная сводка" },
+    links: [S.cloudquell, S.mungo],
+  },
+  {
+    id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", company: "Anthropic", country: "US", releaseDate: "2026-09-28",
+    type: "closed", tier: "balanced", context: 1000, priceIn: 2, priceOut: 10, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 70.6, osworld: 80.1 },
+    sentiment: { score: 83, pros: ["Почти уровень Opus за половину цены", "Лучший Terminal-Bench 4.0 у Anthropic (по их данным)"], cons: ["Цена указана ориентировочно (~½ Opus)"], basis: "Редакционная сводка" },
+    notes: "Цена оценена как половина Opus 5.5 — уточните по прайсу.",
+    links: [S.felloBest],
+  },
+  {
+    id: "claude-haiku-5-5", name: "Claude Haiku 5.5", company: "Anthropic", country: "US", releaseDate: "2026-10-07",
+    type: "closed", tier: "fast", context: 1000, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 39.2 },
+    notes: "Первый Haiku с регулируемым effort.", links: [S.cleus],
+  },
+  {
+    id: "gpt-6-3-astra", name: "GPT-6.3 Astra", company: "OpenAI", country: "US", releaseDate: "2026-12-11",
+    type: "closed", tier: "flagship", context: 1050, priceIn: 8, priceOut: 40, license: "Proprietary", isSota: true, modalities: ["text", "image"],
+    benchmarks: {},
+    sentiment: { score: 72, pros: ["#1 на BenchLeader (84.9)", "Сильные Codex/агенты"], cons: ["Очень свежий релиз — мало независимых замеров", "Дорого"], basis: "Редакционная сводка (мало данных)" },
+    notes: "Независимые бенчмарки (AA Index v5) ещё не опубликованы. Лидирует на BenchLeader.",
+    links: [S.cloudquell],
+  },
+  {
+    id: "gpt-6-2-astra", name: "GPT-6.2 Astra", company: "OpenAI", country: "US", releaseDate: "2026-11-17",
+    type: "closed", tier: "flagship", context: 1050, priceIn: 8, priceOut: 40, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { aaIndex: 62.2 },
+    sentiment: { score: 76, pros: ["#1 ARC-AGI-2 (95.8%)", "Дешевле GPT-6 Astra на 20%"], cons: ["Не доступна в обычном чате ChatGPT — только Work/Codex/API"], basis: "Редакционная сводка" },
+    links: [S.felloBest],
+  },
+  {
+    id: "gpt-6-2-sol", name: "GPT-6.2 Sol", company: "OpenAI", country: "US", releaseDate: "2026-11-17",
+    type: "closed", tier: "balanced", context: 1050, priceIn: 2, priceOut: 10, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { aaIndex: 57.3, arena: 1753 },
+    sentiment: { score: 80, pros: ["Почти уровень Astra за пятую часть цены", "Дефолтная модель для повседневных задач"], cons: ["Только текст+изображения"], basis: "Редакционная сводка" },
+    links: [S.cloudquell],
+  },
+  {
+    id: "gpt-6-1-terra", name: "GPT-6.1 Terra", company: "OpenAI", country: "US", releaseDate: "2026-10-26",
+    type: "closed", tier: "fast", context: 1050, priceIn: 1, priceOut: 5, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 50.3 }, links: [S.cleus],
+  },
+  {
+    id: "gpt-6-luna", name: "GPT-6 Luna", company: "OpenAI", country: "US", releaseDate: "2026-09-22",
+    type: "closed", tier: "fast", context: 1050, priceIn: 0.1, priceOut: 0.5, license: "Proprietary",
+    notes: "Новый ценовой пол: $0.10 за 1M входных токенов.", links: [S.cloudquell],
+  },
+  {
+    id: "gemini-4-neon", name: "Gemini 4 Neon", company: "Google", country: "US", releaseDate: "2026-11-18",
+    type: "closed", tier: "balanced", context: 1000, priceIn: 3, priceOut: 15, license: "Proprietary", modalities: ["text", "image", "audio", "video", "pdf"],
+    benchmarks: { aaIndex: 61.6, arena: 1759 },
+    sentiment: { score: 82, pros: ["#1 AA Coding Agent Index (58.6)", "Мультимодальность: аудио, видео, PDF", "Дешевле Carbon"], cons: ["Нет бесплатного API"], basis: "Редакционная сводка" },
+    links: [S.felloBest, S.cloudquell],
+  },
+  {
+    id: "gemini-4-carbon", name: "Gemini 4 Carbon", company: "Google", country: "US", releaseDate: "2026-11-10",
+    type: "closed", tier: "flagship", context: 1000, priceIn: 4, priceOut: 20, license: "Proprietary", modalities: ["text", "image", "audio", "video", "pdf"],
+    benchmarks: { aaIndex: 60.1, osworld: 81.5 },
+    sentiment: { score: 66, pros: ["Сильный рассуждающий режим", "Лидер AutomationBench"], cons: ["Цена выросла с $2/$10 до $4/$20 после промо-периода"], summary: "Хорошая модель, но недовольство повышением цены.", basis: "Редакционная сводка" },
+    links: [S.felloBest],
+  },
+  {
+    id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", company: "Google", country: "US", releaseDate: "2026-11-12",
+    type: "closed", tier: "fast", context: 1000, priceIn: 1.5, priceOut: 7.5, license: "Proprietary", freeTier: true, modalities: ["text", "image", "audio", "video"],
+    benchmarks: { terminalBench: 57 },
+    sentiment: { score: 79, pros: ["Есть бесплатный тариф", "В 2.5× быстрее по задачам", "Стала дефолтом в Google Search"], cons: ["Self-reported бенчмарки Google"], basis: "Редакционная сводка" },
+    links: [S.cloudquell],
+  },
+  {
+    id: "gemini-4-argon", name: "Gemini 4 Argon", company: "Google", country: "US", releaseDate: "2026-10-13",
+    type: "closed", tier: "flagship", context: 1000, priceIn: 4, priceOut: 20, license: "Proprietary",
+    benchmarks: { terminalBench: 57.4, deepswe: 77.9 }, links: [S.handicraft],
+  },
+  {
+    id: "gemini-3-8-flash", name: "Gemini 3.8 Flash", company: "Google", country: "US", releaseDate: "2026-09-02",
+    type: "closed", tier: "fast", priceIn: 0.75, priceOut: 3.75, license: "Proprietary",
+    benchmarks: { gpqa: 95.3, terminalBench: 19.1, deepswe: 73.7 },
+    notes: "С 1 января 2027 цена вырастет до $1.50/$7.50.", links: [S.handicraft],
+  },
+  {
+    id: "grok-4-7", name: "Grok 4.7", company: "xAI", country: "US", releaseDate: "2026-09-21",
+    type: "closed", tier: "flagship", params: 2100, context: 500, priceIn: 2, priceOut: 6, license: "Proprietary", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 37.6, deepswe: 71.0 },
+    sentiment: { score: 58, pros: ["Дёшево для флагмана", "Мало цензуры"], cons: ["Отстаёт от Opus 5.5 / Astra", "Ожидание Grok 4.8 затянулось"], basis: "Редакционная сводка" },
+    notes: "Параметры (~2.1T) — со слов Маска, не официальные.", links: [S.grok],
+  },
+  {
+    id: "grok-4-6", name: "Grok 4.6", company: "xAI", country: "US", releaseDate: "2026-08-12",
+    type: "closed", tier: "flagship", context: 500, license: "Proprietary", modalities: ["text", "image"], links: [S.grok],
+  },
+  // ───────────── CLOSED · CN ─────────────
+  {
+    id: "qwen4-max", name: "Qwen4-Max", company: "Alibaba", country: "CN", releaseDate: "2026-11-16",
+    type: "closed", tier: "flagship", params: 2400, activeParams: 71, context: 1000, priceIn: 1.5, priceOut: 4.5, license: "Proprietary (малые Qwen4 обещают открыть)",
+    benchmarks: { terminalBench: 48.5 },
+    sentiment: { score: 70, pros: ["Очень дёшево для 2.4T MoE", "1M контекст"], cons: ["Веса закрыты", "Отстаёт на терминальном кодинге"], basis: "Редакционная сводка" },
+    links: [S.felloBest],
+  },
+  {
+    id: "glm-5-4", name: "GLM-5.4", company: "Z.ai (Zhipu)", country: "CN", releaseDate: "2026-12-02",
+    type: "closed", tier: "flagship", priceIn: 1.4, priceOut: 4.4, license: "API-only (веса после «safety hardening»)", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 46.5 },
+    notes: "Первый флагман Z.ai с нативным зрением. Веса обещаны без даты.", links: [S.glm54],
+  },
+  {
+    id: "minimax-m4", name: "MiniMax M4", company: "MiniMax", country: "CN", releaseDate: "2026-12-03",
+    type: "closed", tier: "flagship", params: 2740, activeParams: 66, context: 1000, license: "API-only (веса обещаны «в ближайшие недели»)", modalities: ["text", "image"],
+    benchmarks: { terminalBench: 56.1, osworld: 80.0 },
+    sentiment: { score: 74, pros: ["Топ среди open-weight по 27 из 30 тестов (по отчёту MiniMax)", "Сильные финансовые задачи"], cons: ["Пока API-only", "Бенчмарки self-reported"], basis: "Редакционная сводка" },
+    notes: "Типа «closed» пока веса не опубликованы.", links: [S.m4],
+  },
+  // ───────────── OPEN ─────────────
+  {
+    id: "kimi-k3-1-pro", name: "Kimi K3.1 Pro", company: "Moonshot AI", country: "CN", releaseDate: "2026-10-23",
+    type: "open", tier: "flagship", params: 2800, activeParams: 104, context: 1000, priceIn: 2, priceOut: 10, license: "Modified MIT (MaaS clause)", isSota: true, modalities: ["text", "image"],
+    benchmarks: { aaIndex: 46, gpqa: 94.2, hle: 70.0, terminalBench: 65.7, deepswe: 75.5, osworld: 79.6 },
+    sentiment: { score: 88, pros: ["Лучшая open-weight модель на данный момент", "Низкий уровень галлюцинаций (по данным Moonshot)", "Терминальный кодинг на уровне закрытых"], cons: ["Нужен огромный кластер (1.5 ТБ в MXFP4)", "Цена у провайдеров различается"], summary: "r/LocalLLaMA и X восхищаются, но «запустить дома нельзя».", basis: "Редакционная сводка" },
+    notes: "Веса выложены 4 ноября 2026.", links: [S.openLb, S.openOverview, S.coding],
+  },
+  {
+    id: "deepseek-v4-1-flash", name: "DeepSeek V4.1 Flash", company: "DeepSeek", country: "CN", releaseDate: "2026-09-10",
+    type: "open", tier: "fast", params: 552, activeParams: 16, context: 1000, priceIn: 0.3, priceOut: 1.2, license: "MIT", freeTier: true, modalities: ["text", "image"],
+    benchmarks: { aaIndex: 33, gpqa: 92.2, hle: 58.8, terminalBench: 42.3, deepswe: 77.0, osworld: 69.3 },
+    sentiment: { score: 85, pros: ["MIT-лицензия", "Цена $0.30/$1.20", "Бесплатно в приложении и веб-чате"], cons: ["Слабее Kimi в терминальных задачах"], basis: "Редакционная сводка" },
+    notes: "Обновления на месте: 1017 (17 окт) и 1214 (14 дек, добавлен computer use).", links: [S.openOverview, S.coding],
+  },
+  {
+    id: "deepseek-v4-pro", name: "DeepSeek V4 Pro (0813)", company: "DeepSeek", country: "CN", releaseDate: "2026-08-13",
+    type: "open", tier: "flagship", params: 1600, context: 1000, priceIn: 1.32, priceOut: 3.96, license: "MIT",
+    benchmarks: { aaIndex: 23 },
+    notes: "DeepSeek отменил план вывода из эксплуатации по просьбам пользователей.", links: [S.handicraft],
+  },
+  {
+    id: "glm-5-3", name: "GLM-5.3", company: "Z.ai (Zhipu)", country: "CN", releaseDate: "2026-10-05", dateApprox: true,
+    type: "open", tier: "flagship", params: 753, context: 1000, license: "GLM-5.3 License", modalities: ["text"],
+    benchmarks: { aaIndex: 32, gpqa: 91.7, hle: 62.5, terminalBench: 41.8, deepswe: 66.9 },
+    links: [S.openLb, S.openOverview],
+  },
+  {
+    id: "glm-5-3-flash", name: "GLM-5.3-Flash", company: "Z.ai (Zhipu)", country: "CN", releaseDate: "2026-10-20", dateApprox: true,
+    type: "open", tier: "fast", priceIn: 0.15, priceOut: 0.5, license: "GLM License",
+    benchmarks: { aaIndex: 28, terminalBench: 32.8 }, notes: "~108 ГБ в Q2 — запускается на 1 DGX Spark.", links: [S.coding],
+  },
+  {
+    id: "minimax-m3-1-flash", name: "MiniMax M3.1 Flash", company: "MiniMax", country: "CN", releaseDate: "2026-10-15", dateApprox: true,
+    type: "open", tier: "fast", priceIn: 0.15, priceOut: 0.6, license: "Open weights",
+    benchmarks: { aaIndex: 29, terminalBench: 38.1, deepswe: 73.7, osworld: 61.7 },
+    notes: "Self-reported TB 4.0 = 38.1, у AA = 25.8 (разрыв +12.3).", links: [S.coding, S.rank],
+  },
+  {
+    id: "qwen3-8-max", name: "Qwen3.8-Max", company: "Alibaba", country: "CN", releaseDate: "2026-08-02",
+    type: "open", tier: "flagship", params: 2400, context: 1000, priceIn: 2, priceOut: 6, license: "Qwen License",
+    benchmarks: { gpqa: 92.6, hle: 56.2, deepswe: 56.6 }, links: [S.handicraft],
+  },
+  {
+    id: "qwen3-8-flash-next", name: "Qwen3.8-Flash-Next", company: "Alibaba", country: "CN", releaseDate: "2026-08-26",
+    type: "open", tier: "fast", context: 1000, priceIn: 0.15, priceOut: 0.47, license: "Qwen License",
+    benchmarks: { aaIndex: 29 }, links: [S.handicraft],
+  },
+  {
+    id: "qwen3-8-27b", name: "Qwen3.8 27B", company: "Alibaba", country: "CN", releaseDate: "2026-09-15", dateApprox: true,
+    type: "open", tier: "fast", params: 27, license: "Qwen License", benchmarks: { aaIndex: 20 },
+    notes: "Лучший вариант для запуска на одной потребительской GPU.", links: [S.openLb],
+  },
+  {
+    id: "tencent-hy4", name: "Tencent Hy4", company: "Tencent", country: "CN", releaseDate: "2026-11-05", dateApprox: true,
+    type: "open", tier: "flagship", license: "Open weights", benchmarks: { aaIndex: 35, terminalBench: 37.9 }, links: [S.coding],
+  },
+  {
+    id: "ling-3-1-flash", name: "Ling-3.1-flash-1019", company: "Ant Group", country: "CN", releaseDate: "2026-10-19",
+    type: "open", tier: "fast", license: "Open weights", benchmarks: { aaIndex: 30 }, links: [S.openLb],
+  },
+  {
+    id: "mistral-large-4", name: "Mistral Large 4", company: "Mistral AI", country: "FR", releaseDate: "2026-10-06",
+    type: "open", tier: "flagship", params: 1050, activeParams: 49, context: 1000, priceIn: 0.7, priceOut: 2.1, license: "Mistral Ecosystem Open-Weight", modalities: ["text", "image"],
+    benchmarks: { aaIndex: 26, terminalBench: 41.0, deepswe: 59.1 },
+    sentiment: { score: 68, pros: ["Европейский суверенный вариант", "Хорошая эффективность по токенам", "Открытые веса (FP8/NVFP4)"], cons: ["Отстаёт от Kimi/DeepSeek по сумме тестов"], basis: "Редакционная сводка" },
+    notes: "API-превью 6 окт, веса — 5 ноября.", links: [S.mistral, S.openLb],
+  },
+  {
+    id: "inkling-2-small", name: "Inkling 2 Small", company: "Thinking Machines", country: "US", releaseDate: "2026-11-05", dateApprox: true,
+    type: "open", tier: "fast", license: "Open weights", benchmarks: { aaIndex: 31 }, notes: "Лидер среди открытых на Cognition FrontierCode 2.0 (22.6).", links: [S.mistral],
+  },
+  {
+    id: "amazon-ergo-1", name: "Amazon Ergo 1.0", company: "Amazon", country: "US", releaseDate: "2026-11-25", dateApprox: true,
+    type: "open", tier: "flagship", license: "Open weights", benchmarks: { aaIndex: 38 }, links: [S.openLb],
+  },
+  {
+    id: "meta-muse-spark-open", name: "Meta Muse Spark Open", company: "Meta", country: "US", releaseDate: "2026-11-10", dateApprox: true,
+    type: "open", tier: "fast", license: "Open weights", benchmarks: { aaIndex: 25, deepswe: 62 }, links: [S.openLb],
+  },
+];
