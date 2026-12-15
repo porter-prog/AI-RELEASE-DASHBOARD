@@ -39,7 +39,7 @@ function Shell() {
               <div className="text-[10px] text-slate-400">релизы · бенчмарки · прогнозы</div>
             </div>
           </div>
-          <nav className="flex flex-1 gap-1 overflow-x-auto">
+          <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
             {TABS.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)}
                 className={cn("whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors", tab === t.id ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/20" : "text-slate-300 hover:bg-white/8")}>

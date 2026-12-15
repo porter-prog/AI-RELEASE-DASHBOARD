@@ -18,7 +18,6 @@ interface Tweet {
 export function MediaCard({ item }: { item: MediaItem }) {
   const [tweet, setTweet] = useState<Tweet | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
-  const [yt, setYt] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [videoError, setVideoError] = useState(false);
 
@@ -87,8 +86,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
       {item.type === "youtube" && ytm && (
         <div className="mt-2">
           <div className="aspect-video overflow-hidden rounded-lg bg-black">
-            {yt ? <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${ytm[1]}?rel=0`} allow="encrypted-media; picture-in-picture" allowFullScreen title={item.title} /> :
-              <button onClick={() => setYt(true)} className="relative block h-full w-full"><img src={`https://img.youtube.com/vi/${ytm[1]}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" loading="lazy" /><span className="absolute inset-0 flex items-center justify-center text-4xl">▶️</span></button>}
+            <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${ytm[1]}?rel=0`} allow="encrypted-media; picture-in-picture" allowFullScreen title={item.title} loading="lazy" />
           </div>
           <a href={`https://www.youtube.com/watch?v=${ytm[1]}`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-center text-[11px] text-indigo-300 hover:underline">открыть на YouTube</a>
         </div>

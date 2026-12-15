@@ -162,7 +162,7 @@ export function ModelsTab() {
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск модели или компании…" className="w-56 rounded-lg border border-white/10 bg-slate-950/70 px-3 py-1.5 text-sm placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none" />
         <Segmented value={type} onChange={setType} options={[{ value: "all", label: "Все" }, { value: "open", label: "Open-source" }, { value: "closed", label: "Closed" }]} />
-        <Segmented size="sm" value={domain} onChange={setDomain} options={[
+        <Segmented size="sm" className="max-w-full flex-wrap" value={domain} onChange={setDomain} options={[
           { value: "all", label: "Все домены" },
           { value: "multimodal", label: "Мультимод." },
           { value: "text", label: "Текст" },

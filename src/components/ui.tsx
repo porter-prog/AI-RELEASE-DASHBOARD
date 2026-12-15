@@ -24,11 +24,11 @@ export function Card({ title, subtitle, right, children, className, bodyClass }:
   );
 }
 
-export function Segmented<T extends string>({ value, onChange, options, size = "md", full = false }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[]; size?: "sm" | "md"; full?: boolean;
+export function Segmented<T extends string>({ value, onChange, options, size = "md", full = false, className }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[]; size?: "sm" | "md"; full?: boolean; className?: string;
 }) {
   return (
-    <div className={cn("inline-flex rounded-lg border border-white/10 bg-slate-950/60 p-0.5", full && "flex w-full flex-wrap gap-1")}>
+    <div className={cn("inline-flex rounded-lg border border-white/10 bg-slate-950/60 p-0.5", full && "flex w-full flex-wrap gap-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}

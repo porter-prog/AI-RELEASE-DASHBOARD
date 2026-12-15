@@ -289,7 +289,7 @@ export function HubTab() {
             <Card title="🖼 Галерея" subtitle="Изображения и иллюстрации; клик открывает оригинал. Декоративные картинки не являются скриншотами лидербордов.">
               {mediaImages.length ? <div className="grid gap-3 sm:grid-cols-2">{mediaImages.map((m) => <MediaCard key={m.id} item={m} />)}</div> : <Empty>Нет изображений в базе</Empty>}
             </Card>
-            <Card title="🎬 Видео и демо" subtitle="YouTube: если видео не встраивается, откройте ссылку. Поисковые запросы не гарантируют конкретное видео.">
+            <Card title="🎬 Видео и демо" subtitle="YouTube встраивается сразу в страницу (без автозапуска); если видео не грузится — откройте ссылку. Поисковые запросы не гарантируют конкретное видео.">
               {mediaVideos.length ? <div className="space-y-2.5">{mediaVideos.map((m) => <MediaCard key={m.id} item={m} />)}</div> : <Empty>Нет видео в базе</Empty>}
             </Card>
             <Card className="xl:col-span-2" title="🔗 Ссылки и лидерборды" subtitle="Авторитетные источники для проверки цифр и релизов">
