@@ -166,7 +166,7 @@ export function buildPrompt(db: DB, o: PromptOptions): string {
     if (o.scope.includes("companies")) snap.companies = db.companies;
     if (o.scope.includes("pending")) snap.pending = db.pending;
     const hub: Record<string, unknown> = {};
-    (["news", "shrinkflation", "freePicks", "reviews", "media", "quotes"] as const).forEach((k) => {
+    (["news", "shrinkflation", "freePicks", "reviews", "media", "quotes", "leaders"] as const).forEach((k) => {
       if (o.scope.includes(k)) hub[k] = db.hub[k];
     });
     if (Object.keys(hub).length) snap.hub = hub;
@@ -183,6 +183,7 @@ export function buildAgentInstruction(): string {
 - src/data/seedModels.ts — массив моделей (бенчмарки, цены, параметры)
 - src/data/seedForecast.ts — истории релизов компаний (seedCompanies) и невышедшие модели с сигналами (seedPending)
 - src/data/seedHub.ts — новости, shrinkflation, бесплатные модели, отзывы, медиа, цитаты
+- src/data/seedLeaders.ts — руководители компаний и их события (hub.leaders)
 - src/data/seed.ts — meta.asOf (дата актуальности данных)
 Типы — в src/types.ts. После правок обнови meta.asOf и запусти npm run build.
 Примечание: если в браузере уже был JSON-импорт, база берётся из localStorage — нажмите «Сбросить к сиду» во вкладке «Данные & ИИ».`;
