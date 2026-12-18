@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../utils/cn";
-import { hostOf } from "../lib/util";
-import type { ModelType } from "../types";
+import { DOMAIN_META, hostOf } from "../lib/util";
+import type { ModelDomain, ModelType } from "../types";
 
 export const TYPE_COLOR: Record<ModelType, string> = { open: "#10b981", closed: "#8b5cf6" };
 
@@ -24,11 +24,11 @@ export function Card({ title, subtitle, right, children, className, bodyClass }:
   );
 }
 
-export function Segmented<T extends string>({ value, onChange, options, size = "md" }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[]; size?: "sm" | "md";
+export function Segmented<T extends string>({ value, onChange, options, size = "md", full = false, className }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[]; size?: "sm" | "md"; full?: boolean; className?: string;
 }) {
   return (
-    <div className="inline-flex rounded-lg border border-white/10 bg-slate-950/60 p-0.5">
+    <div className={cn("inline-flex rounded-lg border border-white/10 bg-slate-950/60 p-0.5", full && "flex w-full flex-wrap gap-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -37,6 +37,7 @@ export function Segmented<T extends string>({ value, onChange, options, size = "
           className={cn(
             "rounded-md font-medium transition-colors",
             size === "sm" ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs",
+            full ? "min-w-[76px] flex-1" : "",
             value === o.value ? "bg-indigo-500/90 text-white shadow" : "text-slate-400 hover:text-slate-100 hover:bg-white/5"
           )}
         >
@@ -57,6 +58,16 @@ export function TypeBadge({ type }: { type: ModelType }) {
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", type === "open" ? "bg-emerald-400" : "bg-violet-400")} />
       {type === "open" ? "Open" : "Closed"}
+    </span>
+  );
+}
+
+export function DomainBadge({ domain, compact = false }: { domain: ModelDomain; compact?: boolean }) {
+  const meta = DOMAIN_META[domain];
+  return (
+    <span title={meta.label} className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+      <span>{meta.icon}</span>
+      {!compact && <span>{meta.label}</span>}
     </span>
   );
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../lib/store";
-import { addDays, blendedPrice, countryFlag, countryName, median, monthsAgo, parseDate, toISO } from "../lib/util";
+import { addDays, blendedPrice, countryFlag, countryName, DOMAIN_META, DOMAIN_ORDER, domainOf, isMultimodal, median, modelMatchesDomain, monthsAgo, parseDate } from "../lib/util";
 import type { AIModel } from "../types";
 import { Card, Segmented, Stat, TYPE_COLOR } from "./ui";
 
@@ -142,6 +142,22 @@ export function AnalyticsTab() {
         </div>
       </Card>
 
+      <Card title="🧩 Домены в периоде" subtitle="Какие модальности представлены в выборке; мультимодальные — отдельно, «текст» — без мультимодальности. Elo разных доменов не сравниваются">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {DOMAIN_ORDER.map((d) => {
+            const arr = inPeriod.filter((m) => (d === "text" ? domainOf(m) === "text" && !isMultimodal(m) : modelMatchesDomain(m, d)));
+            const meta = DOMAIN_META[d];
+            const open = arr.filter((m) => m.type === "open").length;
+            return (
+              <div key={d} className="rounded-xl border border-white/8 bg-slate-950/50 p-2.5">
+                <div className="flex items-center gap-1.5 text-xs"><span>{meta.icon}</span><span className="text-slate-300">{meta.label}</span></div>
+                <div className="mt-1 flex items-baseline justify-between"><b className="num text-lg">{arr.length}</b><span className="text-[10px] text-slate-500">{open} open</span></div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="⚔️ Open vs Closed — отрыв во времени" subtitle="Лучший композит среди выпущенных к концу месяца">
           <LineChart series={series} />
@@ -206,7 +222,9 @@ export function AnalyticsTab() {
 function LineChart({ series }: { series: { label: string; open: number | null; closed: number | null }[] }) {
   const W = 520, H = 210, P = { l: 30, r: 10, t: 10, b: 24 };
   const vals = series.flatMap((s) => [s.open, s.closed]).filter((v): v is number => v != null);
-  const lo = Math.max(0, Math.floor((Math.min(...vals, 100) - 5) / 10) * 10), hi = 100;
+  if (!vals.length) return <div className="p-8 text-center text-sm text-slate-400">Нет данных за период</div>;
+  const lo = Math.max(0, Math.floor((Math.min(...vals, 100) - 5) / 10) * 10);
+  const hi = Math.max(100, lo + 10);
   const x = (i: number) => P.l + (i / Math.max(1, series.length - 1)) * (W - P.l - P.r);
   const y = (v: number) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
   const path = (k: "open" | "closed") => series.map((s, i) => (s[k] == null ? null : `${i === 0 || series[i - 1][k] == null ? "M" : "L"}${x(i).toFixed(1)},${y(s[k]!).toFixed(1)}`)).filter(Boolean).join(" ");
@@ -253,5 +271,3 @@ function Scatter({ pts, hover, setHover }: { pts: { m: AIModel; x: number; y: nu
     </div>
   );
 }
-
-void toISO;

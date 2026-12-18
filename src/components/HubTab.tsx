@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { forecastAll } from "../lib/forecast";
 import { useStore } from "../lib/store";
-import { blendedPrice, countryFlag, daysBetween, fmtDate, fmtPrice, fmtShort, parseDate } from "../lib/util";
+import { blendedPrice, countryFlag, daysBetween, DOMAIN_META, DOMAIN_ORDER, domainOf, fmtDate, fmtPrice, fmtShort, isMultimodal, modelMatchesDomain, parseDate } from "../lib/util";
 import type { AIModel, ReviewItem, ShrinkItem } from "../types";
 import { cn } from "../utils/cn";
 import { StatusBadge } from "./ForecastTab";
@@ -9,13 +9,20 @@ import { MediaCard } from "./MediaCard";
 import { ModelDetail } from "./ModelDetail";
 import { Card, Empty, ExtLink, Meter, Pill, Segmented, SourceLink, Stat, TypeBadge, sentimentColor } from "./ui";
 
-type Section = "all" | "models" | "reviews" | "free" | "shrink" | "news" | "media";
+type Section = "all" | "models" | "reviews" | "free" | "shrink" | "news" | "quotes" | "media";
 const SH_KIND: Record<ShrinkItem["kind"], { label: string; icon: string }> = {
   quality: { label: "Качество", icon: "🧠" }, price: { label: "Цена", icon: "💸" }, limits: { label: "Лимиты/доступ", icon: "🚧" },
   "benchmark-gap": { label: "Разрыв бенчмарков", icon: "📉" }, deprecation: { label: "Депрекейт", icon: "🗑" }, hallucination: { label: "Галлюцинации", icon: "🌀" },
 };
 const MOOD = { pos: { t: "позитив", c: "#10b981", tone: "emerald" }, neg: { t: "негатив", c: "#ef4444", tone: "red" }, mixed: { t: "смешанно", c: "#f59e0b", tone: "amber" } } as const;
 const STATUS = { confirmed: { t: "подтверждено", tone: "emerald" }, reported: { t: "сообщают", tone: "amber" }, disputed: { t: "спорно", tone: "slate" } } as const;
+const QUOTE_KIND = {
+  official: { t: "официально", tone: "emerald" },
+  analyst: { t: "аналитика", tone: "indigo" },
+  community: { t: "сообщество", tone: "amber" },
+  opinion: { t: "мнение", tone: "slate" },
+} as const;
+const PLATFORM_ICON: Record<ReviewItem["platform"], string> = { reddit: "🟠", x: "✖", hn: "🟣", youtube: "▶", other: "•" };
 
 export function HubTab() {
   const { db, today, composite } = useStore();
@@ -44,6 +51,10 @@ export function HubTab() {
 
   const tags = useMemo(() => ["all", ...new Set(db.hub.news.flatMap((n) => n.tags ?? []))], [db.hub.news]);
   const newsF = news.filter((n) => (newsTag === "all" || n.tags?.includes(newsTag)) && (n.importance ?? 3) >= minImp);
+  const mediaImages = db.hub.media.filter((m) => m.type === "image");
+  const mediaVideos = db.hub.media.filter((m) => m.type === "youtube" || m.type === "video");
+  const mediaLinks = db.hub.media.filter((m) => m.type === "link" || m.type === "x" || m.type === "reddit");
+  const quotes = useMemo(() => [...db.hub.quotes].sort((a, b) => b.date.localeCompare(a.date)), [db.hub.quotes]);
 
   // отзывы
   const modelById = (k: string) => db.models.find((m) => m.id === k || m.name === k);
@@ -63,22 +74,60 @@ export function HubTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-white">🛰 AI-Центр — оперативный центр наблюдения</h2>
-          <p className="text-xs text-slate-400">Данные актуальны на {fmtDate(db.meta.asOf)}. Все карточки со ссылками на первоисточник.</p>
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-white">🛰 AI-Центр — оперативный центр наблюдения</h2>
+            <p className="mt-0.5 text-xs text-slate-400">Данные актуальны на {fmtDate(db.meta.asOf)}. У каждой карточки есть ссылка на опубликованный источник; у цитат — отдельная пометка, что это пересказ.</p>
+          </div>
+          <div className="text-[11px] text-slate-500">{db.models.length} моделей · {db.companies.length} компаний · {db.hub.quotes.length} цитат · {db.hub.leaders?.length ?? 0} лидеров</div>
         </div>
-        <div className="ml-auto"><Segmented size="sm" value={section} onChange={setSection} options={[{ value: "all", label: "Всё" }, { value: "models", label: "Модели" }, { value: "reviews", label: "Отзывы" }, { value: "free", label: "Бесплатные" }, { value: "shrink", label: "Shrinkflation" }, { value: "news", label: "Новости" }, { value: "media", label: "Медиа" }]} /></div>
+        <div className="mt-3">
+          <Segmented full size="sm" value={section} onChange={setSection} options={[
+            { value: "all", label: "Всё" },
+            { value: "models", label: "Модели" },
+            { value: "reviews", label: "Отзывы" },
+            { value: "free", label: "Бесплатные" },
+            { value: "shrink", label: "Shrinkflation" },
+            { value: "news", label: "Новости" },
+            { value: "quotes", label: "Цитаты" },
+            { value: "media", label: "Медиа" },
+          ]} />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Stat label="Лидер (closed)" value={<span className="text-lg">{bestClosed?.name ?? "—"}</span>} sub={bestClosed ? `композит ${sc(bestClosed)!.toFixed(1)}` : ""} accent="#a78bfa" />
         <Stat label="Лидер (open)" value={<span className="text-lg">{bestOpen?.name ?? "—"}</span>} sub={bestOpen ? `композит ${sc(bestOpen)!.toFixed(1)}` : ""} accent="#34d399" />
         <Stat label="Лучшая цена/качество" value={<span className="text-lg">{value?.name ?? "—"}</span>} sub={value ? `${fmtPrice(blendedPrice(value))} blend` : ""} accent="#22d3ee" />
-        <Stat label="Новостей за 7 дн." value={news7} sub={`всего ${news.length}`} />
+        <Stat label="Новостей за 7 дн." value={news7} sub={`всего ${news.length} · ${db.hub.quotes.length} цитат`} />
         <Stat label="Shrinkflation-алерты" value={alerts} accent="#fbbf24" sub={`серьёзность ≥3 из ${db.hub.shrinkflation.length}`} />
         <Stat label="Запаздывают" value={late} accent="#f87171" sub="компаний с просрочкой" />
       </div>
+
+      {show("models") && (
+        <Card title="🧩 Домены моделей" subtitle="Текст, изображения, видео, речь и музыка; мультимодальные модели учитываются отдельно, «текст» — без мультимодальности">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {DOMAIN_ORDER.map((d) => {
+              const arr = db.models.filter((m) => (d === "text" ? domainOf(m) === "text" && !isMultimodal(m) : modelMatchesDomain(m, d)));
+              const top = [...arr].sort((a, b) => (b.modalityBenchmarks?.index ?? composite[b.id] ?? 0) - (a.modalityBenchmarks?.index ?? composite[a.id] ?? 0))[0];
+              const meta = DOMAIN_META[d];
+              return (
+                <div key={d} className="rounded-xl border border-white/8 bg-slate-950/50 p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">{meta.icon}</span>
+                    <b className="text-sm">{meta.label}</b>
+                    <span className="num ml-auto text-xs text-slate-400">{arr.length}</span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-400">{arr.filter((m) => m.type === "open").length} open · {arr.filter((m) => m.type === "closed").length} closed</div>
+                  {top && <button onClick={() => setDetail(top)} className="mt-1.5 block max-w-full truncate text-left text-xs font-medium text-slate-200 hover:text-indigo-300">{top.name}</button>}
+                  {top?.modalityBenchmarks && <div className="mt-0.5 text-[10px] text-slate-500">Arena {top.modalityBenchmarks.arena ?? "—"} · индекс {top.modalityBenchmarks.index ?? "—"}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       {show("models") && (
         <div className="grid gap-4 xl:grid-cols-3">
@@ -131,11 +180,39 @@ export function HubTab() {
                       {rv.map((r) => (
                         <div key={r.id} className="flex items-start gap-2 text-[11px]">
                           <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: MOOD[r.mood].c }} title={MOOD[r.mood].t} />
-                          <div className="min-w-0 flex-1 text-slate-300"><span className="text-slate-500">{r.platform === "reddit" ? "🟠" : "✖"} {r.community} · </span>{r.text} <ExtLink href={r.url} className="text-[11px]">открыть</ExtLink></div>
+                          <div className="min-w-0 flex-1 text-slate-300"><span className="text-slate-500">{PLATFORM_ICON[r.platform]} {r.community} · </span>{r.text} <ExtLink href={r.url} className="text-[11px]">открыть</ExtLink></div>
                         </div>
                       ))}
                     </div>
                   )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      {show("quotes") && (
+        <Card title="💬 Цитаты и заявления" subtitle={`${quotes.length} записей; «пересказ» — тезис по опубликованному тексту, дословную формулировку мы не подтверждаем; ссылка ведёт к источнику`}>
+          <div className="grid gap-3 md:grid-cols-2">
+            {quotes.map((q) => {
+              const model = q.model ? db.models.find((m) => m.id === q.model || m.name === q.model) : undefined;
+              return (
+                <div key={q.id} className="rounded-xl border border-white/8 bg-slate-950/50 p-3.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                    <Pill tone={QUOTE_KIND[q.kind].tone}>{QUOTE_KIND[q.kind].t}</Pill>
+                    {q.verified ? <Pill tone="emerald">подтверждено</Pill> : <Pill tone="amber">пересказ</Pill>}
+                    <span>{fmtDate(q.date)}</span>
+                  </div>
+                  <blockquote className="mt-2 text-sm leading-relaxed text-slate-100">«{q.text}»</blockquote>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                    <b className="text-slate-300">{q.person}</b>
+                    {q.role && <span>· {q.role}</span>}
+                    {q.company && q.company !== q.person && <span>· {q.company}</span>}
+                    {model && <button onClick={() => setDetail(model)} className="text-indigo-300 hover:underline">карточка модели</button>}
+                  </div>
+                  {q.context && <p className="mt-1 text-[11px] text-slate-500">{q.context}</p>}
+                  <div className="mt-1.5"><SourceLink url={q.url} source={q.source} /></div>
                 </div>
               );
             })}
@@ -183,7 +260,7 @@ export function HubTab() {
                   <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">{fmtDate(s.date)}<SourceLink url={s.url} source={s.source} /></div>
                 </div>
               ))}
-              <p className="text-[11px] text-slate-500">Подтверждённых случаев деградации качества в базе пока нет — добавляйте с доказательствами (замеры, changelog, треды) через JSON.</p>
+              <p className="text-[11px] text-slate-500">Шкала: 5 — критическая деградация/отказ, 4 — сильное ухудшение, 3 — заметное, 1–2 — контекст. Записи со статусом «спорно» не считаются подтверждёнными.</p>
             </div>
           </Card>
         )}
@@ -208,12 +285,17 @@ export function HubTab() {
           </Card>
         )}
         {show("media") && (
-          <Card title="🎬 Медиа и ссылки" subtitle="Твиты — через fixupx-превью; YouTube, картинки и видео — встраиваются. Любую карточку можно открыть в оригинале.">
-            <div className="max-h-[640px] space-y-2.5 overflow-y-auto pr-1">
-              {db.hub.media.map((m) => <MediaCard key={m.id} item={m} />)}
-              {db.hub.media.length === 0 && <Empty>Добавьте ссылки через JSON (hub.media)</Empty>}
-            </div>
-          </Card>
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Card title="🖼 Галерея" subtitle="Изображения и иллюстрации; клик открывает оригинал. Декоративные картинки не являются скриншотами лидербордов.">
+              {mediaImages.length ? <div className="grid gap-3 sm:grid-cols-2">{mediaImages.map((m) => <MediaCard key={m.id} item={m} />)}</div> : <Empty>Нет изображений в базе</Empty>}
+            </Card>
+            <Card title="🎬 Видео и демо" subtitle="YouTube встраивается сразу в страницу (без автозапуска); если видео не грузится — откройте ссылку. Поисковые запросы не гарантируют конкретное видео.">
+              {mediaVideos.length ? <div className="space-y-2.5">{mediaVideos.map((m) => <MediaCard key={m.id} item={m} />)}</div> : <Empty>Нет видео в базе</Empty>}
+            </Card>
+            <Card className="xl:col-span-2" title="🔗 Ссылки и лидерборды" subtitle="Авторитетные источники для проверки цифр и релизов">
+              {mediaLinks.length ? <div className="grid gap-2 sm:grid-cols-2">{mediaLinks.map((m) => <MediaCard key={m.id} item={m} />)}</div> : <Empty>Нет ссылок в базе</Empty>}
+            </Card>
+          </div>
         )}
       </div>
 

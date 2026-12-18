@@ -1,5 +1,5 @@
 import { useStore } from "../lib/store";
-import { BENCHES, benchMaxes, countryFlag, countryName, fmtCtx, fmtDate, fmtParams, fmtPrice } from "../lib/util";
+import { BENCHES, benchMaxes, countryFlag, countryName, DOMAIN_META, domainOf, fmtCtx, fmtDate, fmtParams, fmtPrice, fmtUnitPrice, isMultimodal } from "../lib/util";
 import type { AIModel } from "../types";
 import { ExtLink, Meter, Modal, Pill, TypeBadge, sentimentColor, SourceLink } from "./ui";
 
@@ -13,6 +13,7 @@ export function ModelDetail({ model, onClose }: { model: AIModel | null; onClose
   const news = db.hub.news.filter((n) => n.models?.includes(model.id));
   const shr = db.hub.shrinkflation.filter((s) => s.model.toLowerCase().includes(model.name.toLowerCase().split(" (")[0]));
   const comp = composite[model.id];
+  const dom = domainOf(model) === "text" && isMultimodal(model) ? "multimodal" : domainOf(model);
 
   return (
     <Modal open={!!model} onClose={onClose} wide>
@@ -27,6 +28,8 @@ export function ModelDetail({ model, onClose }: { model: AIModel | null; onClose
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <TypeBadge type={model.type} />
+            {model.domain && <Pill tone="cyan">{DOMAIN_META[model.domain].icon} {DOMAIN_META[model.domain].label}</Pill>}
+            {!model.domain && isMultimodal(model) && <Pill tone="indigo">мультимодальные</Pill>}
             {model.isSota && <Pill tone="amber">★ SOTA</Pill>}
             {model.freeTier && <Pill tone="cyan">Есть бесплатный доступ</Pill>}
             {model.tier && <Pill>{model.tier}</Pill>}
@@ -37,11 +40,13 @@ export function ModelDetail({ model, onClose }: { model: AIModel | null; onClose
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[
             ["Параметры", fmtParams(model.params) + (model.activeParams ? ` (акт. ${fmtParams(model.activeParams)})` : "")],
             ["Контекст", fmtCtx(model.context)],
             ["Цена in / out", `${fmtPrice(model.priceIn)} / ${fmtPrice(model.priceOut)}`],
+            ["Цена/ед.", fmtUnitPrice(model)],
+            ["Домен", DOMAIN_META[dom].label],
             ["Композит", comp != null ? comp.toFixed(1) : "—"],
           ].map(([k, v]) => (
             <div key={k} className="rounded-xl bg-white/4 p-3">
@@ -67,6 +72,17 @@ export function ModelDetail({ model, onClose }: { model: AIModel | null; onClose
             </div>
             <p className="mt-2 text-[11px] text-slate-500">Полоса — доля от лучшего значения в базе. Большинство цифр — self-reported, сверяйте с источником.</p>
           </div>
+          {model.modalityBenchmarks && (
+            <div className="rounded-xl bg-white/4 p-3">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400">Лидерборд домена</div>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs">
+                {model.modalityBenchmarks.arena != null && <div>Arena Elo <b className="num text-base text-slate-100">{model.modalityBenchmarks.arena}</b></div>}
+                {model.modalityBenchmarks.index != null && <div>Индекс <b className="num text-base text-slate-100">{model.modalityBenchmarks.index}</b></div>}
+                {model.modalityBenchmarks.leaderboard && <div className="text-slate-400">{model.modalityBenchmarks.leaderboard}</div>}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Не сравнивайте Elo разных доменов: текстовые и видео-/изображенческие лидерборды — разные шкалы.</p>
+            </div>
+          )}
           <div className="space-y-4">
             <div>
               <div className="flex flex-wrap gap-1.5 text-xs text-slate-300">
@@ -124,7 +140,7 @@ export function ModelDetail({ model, onClose }: { model: AIModel | null; onClose
           <div className="mt-5">
             <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Источники</h4>
             <div className="flex flex-col gap-1 text-xs">
-              {model.links.map((l) => <div key={l.url}><ExtLink href={l.url}>{l.title}</ExtLink> <span className="text-slate-500">· {l.source}</span></div>)}
+              {model.links.map((l) => <div key={l.url}><ExtLink href={l.url}>{l.title}</ExtLink>{l.source && <span className="text-slate-500"> · {l.source}</span>}</div>)}
             </div>
           </div>
         )}

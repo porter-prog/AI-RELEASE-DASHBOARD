@@ -147,6 +147,96 @@ export const seedCompanies: Company[] = [
     ],
     notes: "Мало данных: прогноз низкой уверенности.",
   },
+  {
+    id: "blackforest", name: "Black Forest Labs", country: "DE", color: "#f97316",
+    history: [
+      h("FLUX.1", "2025-08-01", { approx: true }),
+      h("FLUX.2", "2026-08-12"),
+      h("FLUX.2 Pro", "2026-10-28"),
+    ],
+    notes: "Сфокусирована на генеративных изображениях; FLUX.2 — открытые веса с ограниченной коммерческой лицензией.",
+  },
+  {
+    id: "stability", name: "Stability AI", country: "GB", color: "#0ea5e9",
+    history: [
+      h("Stable Diffusion 3.5", "2024-10-01", { approx: true }),
+      h("Stable Audio 2.5", "2026-09-10"),
+      h("Stable Diffusion 4", "2026-09-18"),
+    ],
+    notes: "Исторически быстро меняла направления; прогноз по интервалам ниже уверенный.",
+  },
+  {
+    id: "midjourney", name: "Midjourney", country: "US", color: "#a855f7",
+    history: [
+      h("Midjourney V6", "2024-04-01", { approx: true }),
+      h("Midjourney V7", "2026-01-15", { approx: true }),
+      h("Midjourney V8", "2026-08-20"),
+    ],
+    notes: "Фокус — изображения; видео-функции в разработке, официальных дат нет.",
+  },
+  {
+    id: "runway", name: "Runway", country: "US", color: "#ef4444",
+    history: [
+      h("Gen-3 Alpha", "2024-06-01", { approx: true }),
+      h("Gen-4", "2025-03-15", { approx: true }),
+      h("Gen-4.5", "2026-10-22"),
+    ],
+    notes: "Релизы чаще связаны с обновлением инструментов; интервалы ~6–9 месяцев.",
+  },
+  {
+    id: "kuaishou", name: "Kuaishou", country: "CN", color: "#facc15",
+    history: [
+      h("Kling 1.0", "2024-06-01", { approx: true }),
+      h("Kling 2.0", "2025-09-15", { approx: true }),
+      h("Kling 3", "2026-10-30"),
+    ],
+    notes: "Быстрый ритм обновлений видео-генератора; даты часто анонсируются заранее.",
+  },
+  {
+    id: "bytedance", name: "ByteDance (Doubao)", country: "CN", color: "#f43f5e",
+    history: [
+      h("Doubao 1.5", "2025-03-01", { approx: true }),
+      h("Seedance 1", "2026-03-15", { approx: true }),
+      h("Seedance 2", "2026-11-05"),
+    ],
+    notes: "Сильная интеграция с Doubao; для внешних разработчиков доступ через API.",
+  },
+  {
+    id: "elevenlabs", name: "ElevenLabs", country: "GB", color: "#f472b6",
+    history: [
+      h("Eleven v1", "2023-01-15", { approx: true }),
+      h("Eleven v2", "2024-06-01", { approx: true }),
+      h("Eleven v3", "2026-10-06"),
+    ],
+    notes: "Релизы часто анонсируются заранее; для прогноза используется средний интервал.",
+  },
+  {
+    id: "cartesia", name: "Cartesia", country: "US", color: "#22d3ee",
+    history: [
+      h("Sonic 1", "2025-02-01", { approx: true }),
+      h("Sonic 2", "2026-03-15", { approx: true }),
+      h("Sonic 3", "2026-11-12"),
+    ],
+    notes: "Сфера real-time голоса; релизы короткие, но сигналы обычно явные.",
+  },
+  {
+    id: "suno", name: "Suno", country: "US", color: "#eab308",
+    history: [
+      h("Suno v3", "2024-03-01", { approx: true }),
+      h("Suno v4", "2025-06-01", { approx: true }),
+      h("Suno v5", "2026-09-15"),
+    ],
+    notes: "Релизы музыки редко анонсируются заранее; часть сигналов — сообщество.",
+  },
+  {
+    id: "udio", name: "Udio", country: "US", color: "#f97316",
+    history: [
+      h("Udio 1", "2024-04-01", { approx: true }),
+      h("Udio v2", "2025-09-01", { approx: true }),
+      h("Udio v2.5", "2026-08-20"),
+    ],
+    notes: "Меньше публичных сигналов; прогноз низкой уверенности.",
+  },
 ];
 
 export const seedPending: PendingModel[] = [
@@ -244,5 +334,30 @@ export const seedPending: PendingModel[] = [
     id: "qwen4-open", company: "alibaba", name: "Qwen4 (малые модели, open-weights)", status: "confirmed", sotaPotential: false,
     summary: "Alibaba заявила, что меньшие Qwen4 будут открыты.",
     signals: [{ kind: "official", text: "Alibaba: «меньшие Qwen4 будут open-source» (при запуске Qwen4-Max, 16 ноя)", date: "2026-11-16", expected: "2027-01-15", confidence: 0.45, url: "https://felloai.com/best-ai-models/", source: "Fello AI" }],
+  },
+  {
+    id: "flux-3", company: "blackforest", name: "FLUX.3", status: "leaked", sotaPotential: true,
+    summary: "Кодовое имя появилось в API; ожидаются улучшения текста и возможно видео.",
+    signals: [{ kind: "leak", text: "В API/блоге Black Forest Labs упомянут внутренний идентификатор flux-3", date: "2026-12-08", expected: "2027-02-15", confidence: 0.35, url: "https://www.reddit.com/r/LocalLLaMA/", source: "r/LocalLLaMA" }],
+  },
+  {
+    id: "sora-4", company: "openai", name: "Sora 4", status: "rumor", sotaPotential: true,
+    summary: "Только рыночные ожидания; возможен рост длины и разрешения.",
+    signals: [{ kind: "market", text: "Polymarket: медиана — 2027 год", date: "2026-12-12", expected: "2027-06-01", confidence: 0.25, url: "https://releaseoracle.xyz/", source: "Release Oracle" }],
+  },
+  {
+    id: "veo-5", company: "google", name: "Veo 5", status: "rumor", sotaPotential: true,
+    summary: "Слухи о 4K и более длинных клипах; официально не анонсировано.",
+    signals: [{ kind: "rumor", text: "Разработчики упоминают Veo 5 в ранних тестах", date: "2026-12-03", expected: "2027-07-01", confidence: 0.2, url: "https://www.reddit.com/r/singularity/", source: "r/singularity" }],
+  },
+  {
+    id: "elevenlabs-v4", company: "elevenlabs", name: "ElevenLabs v4", status: "rumor", sotaPotential: false,
+    summary: "Рыночные ожидания; возможен новый голосовой движок.",
+    signals: [{ kind: "market", text: "Рынки: медиана — 2027 год", date: "2026-12-12", expected: "2027-04-01", confidence: 0.2, url: "https://releaseoracle.xyz/", source: "Release Oracle" }],
+  },
+  {
+    id: "suno-v6", company: "suno", name: "Suno v6", status: "rumor", sotaPotential: true,
+    summary: "Слухи о улучшенном вокале и более длинных форматах.",
+    signals: [{ kind: "rumor", text: "В сообществе обсуждают v6-демо", date: "2026-12-06", expected: "2027-05-01", confidence: 0.15, url: "https://www.reddit.com/r/SunoAI/", source: "r/SunoAI" }],
   },
 ];
